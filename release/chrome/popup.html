@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<style>
+			:root {
+				color-scheme: light;
+				--bg: #fff;
+				--text: #16191f;
+				--muted: #545b64;
+				--hover: #eee;
+				--shortcut: #666;
+				--shortcut-hover: #dcdcdc;
+				--border: #ddd;
+				--control: #767676;
+				--focus: #0961c9;
+				--error: #b00;
+			}
+			:root[data-theme="dark"] {
+				color-scheme: dark;
+				--bg: #0f141a;
+				--text: #e9ebed;
+				--muted: #aab4c2;
+				--hover: #2a3542;
+				--shortcut: #b5c0ce;
+				--shortcut-hover: #354150;
+				--border: #354150;
+				--control: #7d8998;
+				--focus: #6cb6ff;
+				--error: #ff9a91;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			[hidden] {
+				display: none !important;
+			}
+			html {
+				/* Keeps the focused button clear of the hints; popup.ts does it for the header. */
+				scroll-padding-bottom: 40px;
+			}
+			body {
+				width: 360px;
+				margin: 0;
+				background: var(--bg);
+				color: var(--text);
+				font:
+					13px system-ui,
+					sans-serif;
+			}
+			main {
+				padding: 4px 8px 8px;
+			}
+			h2 {
+				margin: 8px 10px 2px;
+				font-size: 12px;
+			}
+			ul {
+				list-style: none;
+				margin: 0;
+				padding: 0;
+			}
+			button {
+				padding: 0;
+				border: 0;
+				border-radius: 6px;
+				background: none;
+				color: inherit;
+				font: inherit;
+				cursor: pointer;
+			}
+			button:focus-visible,
+			input:focus-visible {
+				outline: 2px solid var(--focus);
+				outline-offset: -2px;
+			}
+			small {
+				color: var(--muted);
+				font-size: 11px;
+			}
+			.visually-hidden {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				overflow: hidden;
+				clip-path: inset(50%);
+				white-space: nowrap;
+			}
+			header,
+			#hints {
+				position: sticky;
+				z-index: 1;
+				background: var(--bg);
+			}
+			header {
+				top: 0;
+				padding: 8px;
+				border-bottom: 1px solid var(--border);
+			}
+			.bar {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 8px;
+				padding: 0 2px;
+			}
+			.app-logo {
+				flex: none;
+				width: 20px;
+				height: 20px;
+			}
+			#filter {
+				flex: 1;
+				min-width: 0;
+				height: 30px;
+				padding: 0 10px;
+				border: 1px solid var(--control);
+				border-radius: 8px;
+				background: var(--bg);
+				color: var(--text);
+				font: inherit;
+			}
+			#filter::placeholder {
+				color: var(--muted);
+				opacity: 1;
+			}
+			.gear {
+				width: 18px;
+				height: 18px;
+			}
+			#message {
+				padding: 8px 2px 0;
+				color: var(--error);
+			}
+			#message:empty {
+				display: none;
+			}
+			#filter-status {
+				margin: 0;
+				padding: 8px 10px;
+				color: var(--muted);
+			}
+			#filter-status.visually-hidden {
+				padding: 0;
+			}
+			.row {
+				display: flex;
+				align-items: center;
+				gap: 2px;
+				min-height: 30px;
+				padding-right: 4px;
+				border-radius: 8px;
+			}
+			.row:hover,
+			.row.active {
+				background: var(--hover);
+			}
+			.row.active {
+				box-shadow: inset 3px 0 0 var(--focus);
+			}
+			/* High contrast modes drop the background and the shadow. */
+			@media (forced-colors: active) {
+				.row.active {
+					outline: 2px solid Highlight;
+					outline-offset: -2px;
+				}
+			}
+			/* Line between two colors, dropped while filtering. */
+			#aws-section:not(.filtered) .row.break {
+				position: relative;
+				margin-top: 9px;
+			}
+			#aws-section:not(.filtered) .row.break::before {
+				content: "";
+				position: absolute;
+				top: -5px;
+				right: 10px;
+				left: 10px;
+				border-top: 1px solid var(--border);
+			}
+			.entry {
+				display: flex;
+				flex: 1;
+				align-items: center;
+				gap: 10px;
+				align-self: stretch;
+				min-width: 0;
+				padding: 6px 10px;
+				text-align: left;
+			}
+			.name {
+				min-width: 0;
+				overflow-wrap: anywhere;
+			}
+			.swatch {
+				flex: none;
+				width: 10px;
+				height: 10px;
+				border-radius: 50%;
+			}
+			.shortcut {
+				display: flex;
+				flex: none;
+				align-items: center;
+				justify-content: center;
+				width: 24px;
+				height: 24px;
+				color: var(--shortcut);
+			}
+			.shortcut:hover {
+				background: var(--shortcut-hover);
+				color: var(--text);
+			}
+			/* Shown on the hovered row, and on the active one: the service keys act on it. */
+			.row .shortcut {
+				opacity: 0;
+			}
+			.row:hover .shortcut,
+			.row.active .shortcut {
+				opacity: 1;
+			}
+			.icon {
+				width: 14px;
+				height: 14px;
+				background: currentColor;
+				mask: center / contain no-repeat;
+			}
+			.icon-lambda {
+				mask-image: url(icons/lambda.svg);
+			}
+			.icon-dynamodb {
+				mask-image: url(icons/dynamodb.svg);
+			}
+			.icon-s3 {
+				mask-image: url(icons/s3.svg);
+			}
+			.icon-secretsmanager {
+				mask-image: url(icons/secretsmanager.svg);
+			}
+			.line {
+				display: flex;
+				gap: 4px;
+				padding: 4px 8px;
+			}
+			#aws-section:not([hidden]) + .line:not([hidden]),
+			#aws-section:not([hidden]) + .line[hidden] + .line {
+				margin-top: 6px;
+				border-top: 1px solid var(--border);
+				padding-top: 8px;
+			}
+			.line h2 {
+				flex: none;
+				width: 40px;
+				margin: 0;
+				color: var(--muted);
+				font-size: 11px;
+				font-weight: 400;
+				line-height: 24px;
+			}
+			.line ul {
+				display: flex;
+				flex: 1;
+				flex-wrap: wrap;
+				gap: 4px;
+				min-width: 0;
+			}
+			.line li {
+				max-width: 100%;
+			}
+			.chip {
+				display: flex;
+				align-items: center;
+				gap: 6px;
+				max-width: 100%;
+				min-height: 24px;
+				padding: 0 8px;
+				background: var(--hover);
+				font-size: 12px;
+			}
+			.chip:hover {
+				background: var(--shortcut-hover);
+			}
+			#hints {
+				bottom: 0;
+				display: flex;
+				justify-content: space-between;
+				padding: 6px 12px;
+				border-top: 1px solid var(--border);
+			}
+			kbd {
+				padding: 0 4px;
+				border: 1px solid var(--border);
+				border-radius: 4px;
+				font:
+					11px ui-monospace,
+					monospace;
+			}
+		</style>
+	</head>
+	<body>
+		<header id="header">
+			<div class="bar">
+				<img class="app-logo" src="icons/icon.svg" alt="Roledeck" />
+				<input
+					id="filter"
+					type="search"
+					placeholder="Filter entries"
+					aria-label="Filter entries"
+					aria-describedby="filter-status hints"
+					autocomplete="off"
+					spellcheck="false"
+					autofocus
+				/>
+				<button
+					id="settings"
+					class="shortcut"
+					type="button"
+					title="Settings"
+					aria-label="Settings"
+				>
+					<svg class="gear" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+						<circle
+							cx="12"
+							cy="12"
+							r="6"
+							stroke="currentColor"
+							stroke-width="3"
+						/>
+						<path
+							d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2.2 2.2m9.6 9.6L19 19M19 5l-2.2 2.2m-9.6 9.6L5 19"
+							stroke="currentColor"
+							stroke-width="3"
+							stroke-linecap="round"
+						/>
+					</svg>
+				</button>
+			</div>
+			<div id="message" role="alert"></div>
+		</header>
+		<main>
+			<p id="filter-status" class="visually-hidden" role="status"></p>
+			<section id="aws-section" aria-label="AWS roles">
+				<ul id="entries"></ul>
+			</section>
+			<section id="adfs-roles-section" class="line" hidden>
+				<h2 id="adfs-roles-title" aria-label="ADFS roles">ADFS</h2>
+				<ul id="adfs-roles" aria-label="ADFS roles"></ul>
+			</section>
+			<section id="apps-section" class="line" hidden>
+				<h2 id="apps-title">Apps</h2>
+				<ul id="apps" aria-label="Apps"></ul>
+			</section>
+		</main>
+		<div id="hints" hidden>
+			<small><kbd>↵</kbd> Open</small>
+			<small><kbd id="new-tab-keys"></kbd> New tab</small>
+			<small><kbd id="service-keys"></kbd> Services</small>
+		</div>
+		<script src="common.js"></script>
+		<script src="platform.js"></script>
+		<script src="popup.js"></script>
+	</body>
+</html>

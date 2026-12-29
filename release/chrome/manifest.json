@@ -1,0 +1,73 @@
+{
+  "manifest_version": 3,
+  "name": "Roledeck",
+  "version": "0.10.0",
+  "description": "Your AWS roles, one flip away: open any console in one click, signed in with the right account, role and region.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+A"
+      },
+      "description": "Open Roledeck to pick an AWS console"
+    }
+  },
+  "host_permissions": [
+    "https://*.signin.aws.amazon.com/*",
+    "https://*.console.aws.amazon.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "action": {
+    "default_title": "Roledeck: open an AWS console",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    },
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.signin.aws.amazon.com/saml*"
+      ],
+      "js": [
+        "content/saml.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://*.signin.aws.amazon.com/switchrole*"
+      ],
+      "js": [
+        "content/switchrole.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://*.console.aws.amazon.com/*"
+      ],
+      "js": [
+        "content/console.js"
+      ]
+    }
+  ],
+  "minimum_chrome_version": "148",
+  "permissions": [
+    "storage",
+    "clipboardWrite"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  }
+}

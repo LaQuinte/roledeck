@@ -1,0 +1,490 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<title>Roledeck - Settings</title>
+		<link rel="icon" href="icons/icon.svg" />
+		<style>
+			:root {
+				color-scheme: light;
+				--bg: #f2f3f5;
+				--card: #fff;
+				--text: #16191f;
+				--muted: #5f6b7a;
+				--border: #d5dbe1;
+				--code: #eceef1;
+				--accent: #ff9900;
+				--accent-hover: #ec7211;
+				--ok: #037f0c;
+				--ok-bg: #e9f6ea;
+				--error: #b3261e;
+				--error-bg: #fdecea;
+				--json-key: #0451a5;
+				--json-string: #a31515;
+				--json-number: #098658;
+				--json-literal: #0000ff;
+			}
+			:root[data-theme="dark"] {
+				color-scheme: dark;
+				--bg: #0f141a;
+				--card: #1b232d;
+				--text: #e9ebed;
+				--muted: #9ba7b6;
+				--border: #354150;
+				--code: #2a3542;
+				--ok: #7bd88a;
+				--ok-bg: #173022;
+				--error: #ff9a91;
+				--error-bg: #3d1d1d;
+				--json-key: #9cdcfe;
+				--json-string: #ce9178;
+				--json-number: #b5cea8;
+				--json-literal: #569cd6;
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				margin: 0;
+				background: var(--bg);
+				color: var(--text);
+				font:
+					14px/1.5 system-ui,
+					sans-serif;
+			}
+			header {
+				display: flex;
+				align-items: center;
+				gap: 14px;
+				padding: 18px 32px;
+				background: #232f3e;
+				color: #fff;
+			}
+			header img {
+				width: 40px;
+				height: 40px;
+			}
+			header h1 {
+				margin: 0;
+				font-size: 20px;
+				font-weight: 600;
+				line-height: 1.2;
+			}
+			header p {
+				margin: 0;
+				color: #c6cdd5;
+				font-size: 13px;
+			}
+			main {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) 360px;
+				gap: 24px;
+				align-items: start;
+				max-width: 1280px;
+				margin: 24px auto;
+				padding: 0 32px;
+			}
+			@media (max-width: 960px) {
+				main {
+					grid-template-columns: minmax(0, 1fr);
+				}
+			}
+			section {
+				background: var(--card);
+				border: 1px solid var(--border);
+				border-radius: 12px;
+				padding: 20px;
+			}
+			aside {
+				display: grid;
+				gap: 24px;
+			}
+			.preferences {
+				display: grid;
+				gap: 12px;
+			}
+			.preferences label {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+			}
+			.preferences select {
+				margin-left: auto;
+			}
+			h2 {
+				margin: 0 0 12px;
+				font-size: 15px;
+			}
+			#setup-note {
+				margin: 0 0 12px;
+				padding: 8px 12px;
+				border: 1px solid var(--accent);
+				border-radius: 8px;
+			}
+			code {
+				background: var(--code);
+				padding: 1px 5px;
+				border-radius: 4px;
+				font:
+					12.5px ui-monospace,
+					monospace;
+			}
+			/* Transparent textarea over a highlighted <pre> showing the same text. */
+			.editor {
+				position: relative;
+				height: 62vh;
+				min-height: 360px;
+				border: 1px solid var(--border);
+				border-radius: 8px;
+				background: var(--bg);
+				overflow: hidden;
+				resize: vertical;
+			}
+			.editor:focus-within {
+				outline: 2px solid var(--accent);
+				outline-offset: -1px;
+			}
+			.editor pre,
+			.editor textarea {
+				position: absolute;
+				inset: 0;
+				width: 100%;
+				height: 100%;
+				margin: 0;
+				padding: 12px 14px;
+				border: 0;
+				font:
+					13px/1.55 ui-monospace,
+					monospace;
+				letter-spacing: normal;
+				tab-size: 2;
+				white-space: pre;
+				overflow-wrap: normal;
+			}
+			.editor pre {
+				padding-right: 40px;
+				padding-bottom: 40px;
+				overflow: hidden;
+				color: var(--text);
+				pointer-events: none;
+			}
+			.editor textarea {
+				overflow: auto;
+				background: transparent;
+				color: transparent;
+				caret-color: var(--text);
+				resize: none;
+				outline: none;
+			}
+			.editor textarea::selection {
+				background: rgba(255, 153, 0, 0.3);
+			}
+			.json-key {
+				color: var(--json-key);
+			}
+			.json-string {
+				color: var(--json-string);
+			}
+			.json-number {
+				color: var(--json-number);
+			}
+			.json-literal {
+				color: var(--json-literal);
+			}
+			.actions {
+				display: flex;
+				align-items: flex-start;
+				gap: 12px;
+				margin-top: 14px;
+			}
+			button {
+				flex: none;
+				padding: 8px 22px;
+				border: 0;
+				border-radius: 20px;
+				background: var(--accent);
+				color: #16191f;
+				font:
+					600 14px system-ui,
+					sans-serif;
+				cursor: pointer;
+			}
+			button:hover {
+				background: var(--accent-hover);
+			}
+			button:focus-visible {
+				outline: 2px solid var(--text);
+				outline-offset: 2px;
+			}
+			#status {
+				flex: 1;
+				padding: 6px 12px;
+				border-radius: 8px;
+				white-space: pre-line;
+			}
+			#status:empty {
+				display: none;
+			}
+			#status.ok {
+				color: var(--ok);
+				background: var(--ok-bg);
+			}
+			#status.error {
+				color: var(--error);
+				background: var(--error-bg);
+			}
+			dl {
+				margin: 0;
+			}
+			dt {
+				margin-top: 12px;
+				font-weight: 600;
+			}
+			dt:first-child {
+				margin-top: 0;
+			}
+			dd {
+				margin: 2px 0 0;
+				color: var(--muted);
+			}
+			.fields {
+				margin-top: 10px;
+				padding-left: 14px;
+				border-left: 2px solid var(--border);
+			}
+			.section {
+				margin-top: 12px;
+			}
+			.hint {
+				margin: 0 0 14px;
+				color: var(--muted);
+			}
+			.hint code {
+				overflow-wrap: anywhere;
+			}
+			.hint b {
+				color: var(--text);
+			}
+			.optional {
+				margin-left: 4px;
+				color: var(--muted);
+				font-size: 12px;
+				font-weight: 400;
+			}
+			.colors {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 4px 10px;
+				margin-top: 4px;
+			}
+			.chip {
+				display: inline-flex;
+				align-items: center;
+				gap: 5px;
+				font-size: 12.5px;
+			}
+			.chip::before {
+				content: "";
+				width: 10px;
+				height: 10px;
+				border-radius: 2px;
+				background: var(--chip);
+			}
+		</style>
+	</head>
+	<body>
+		<header>
+			<img src="icons/icon.svg" alt="" />
+			<div>
+				<h1>Roledeck</h1>
+				<p>Settings</p>
+			</div>
+		</header>
+		<main>
+			<section>
+				<h2>Configuration</h2>
+				<p id="setup-note" hidden></p>
+				<div class="editor">
+					<pre id="highlight" aria-hidden="true"></pre>
+					<textarea
+						id="config"
+						spellcheck="false"
+						wrap="off"
+						aria-label="Configuration (JSON)"
+					></textarea>
+				</div>
+				<div class="actions">
+					<button id="save">Save</button>
+					<div id="status" role="status"></div>
+				</div>
+			</section>
+			<aside>
+				<section>
+					<h2>Preferences</h2>
+					<div class="preferences">
+						<label for="theme"
+							>Theme
+							<select id="theme" disabled>
+								<option value="system">System</option>
+								<option value="light">Light</option>
+								<option value="dark">Dark</option>
+							</select>
+						</label>
+						<label
+							><input id="show-apps" type="checkbox" disabled /> Enable all
+							MyApps shortcuts</label
+						>
+						<label
+							><input id="show-adfs" type="checkbox" disabled /> Show ADFS role
+							shortcuts</label
+						>
+						<label
+							><input id="show-section-titles" type="checkbox" disabled /> Show
+							section titles</label
+						>
+						<label
+							><input id="copy-aws-login" type="checkbox" disabled /> Copy
+							<code>aws login</code> on ADFS role click</label
+						>
+					</div>
+					<p id="preferences-note" class="hint">
+						Shortcut controls require valid JSON. Save the configuration to
+						apply them.
+					</p>
+				</section>
+				<section>
+					<h2>Fields</h2>
+					<p class="hint">
+						myapps links (tile <em>...</em> &gt; <em>Copy link</em>) look like
+						<code>.../signin/<b>appId</b>?tenantId=<b>tenantId</b></code
+						>.
+					</p>
+					<dl>
+						<dt><code>tenantId</code></dt>
+						<dd>Tenant ID, the same in every myapps link.</dd>
+						<dt><code>awsAppId</code></dt>
+						<dd>App ID of the AWS tile.</dd>
+						<dt>
+							<code>region</code>, <code>switchRole</code>,
+							<code>selectAdfsRole</code><span class="optional">optional</span>
+						</dt>
+						<dd>
+							Defaults of the entries that do not set them, as in CSS. See
+							<code>entries</code>.
+						</dd>
+						<dt>
+							<code>showAdfsRoles</code><span class="optional">optional</span>
+						</dt>
+						<dd>
+							<code>false</code> hides ADFS role shortcuts without changing
+							sign-in. Default <code>true</code>.
+						</dd>
+						<dt>
+							<code>showSectionTitles</code
+							><span class="optional">optional</span>
+						</dt>
+						<dd>
+							<code>false</code> hides the ADFS and Apps titles, and shows the
+							full name of the ADFS roles. Default <code>true</code>.
+						</dd>
+						<dt>
+							<code>copyAwsLogin</code><span class="optional">optional</span>
+						</dt>
+						<dd>
+							<code>false</code> leaves the clipboard untouched when clicking an
+							ADFS role. Default <code>true</code>.
+						</dd>
+						<dt><code>apps</code><span class="optional">optional</span></dt>
+						<dd>
+							Other myapps tiles shown as popup shortcuts, opened in a new tab:
+						</dd>
+					</dl>
+					<dl class="fields">
+						<dt><code>name</code></dt>
+						<dd>Name shown in the popup.</dd>
+						<dt><code>appId</code></dt>
+						<dd>App ID of the tile.</dd>
+						<dt><code>url</code><span class="optional">optional</span></dt>
+						<dd>
+							Page opened once signed in, on the site where sign-in lands, e.g.
+							a Datadog view. On Save, the browser asks to access that site.
+						</dd>
+						<dt><code>color</code><span class="optional">optional</span></dt>
+						<dd>
+							Color of the dot before the name in the popup, same values as for
+							entries.
+						</dd>
+						<dt><code>disabled</code><span class="optional">optional</span></dt>
+						<dd>
+							<code>true</code> hides the app from the popup but keeps it in the
+							settings.
+						</dd>
+					</dl>
+					<dl class="section">
+						<dt><code>entries</code></dt>
+						<dd>One popup button per entry, and in Firefox one container:</dd>
+					</dl>
+					<dl class="fields">
+						<dt><code>group</code><span class="optional">optional</span></dt>
+						<dd>
+							Popup heading the entry is listed under, e.g. Prod. Entries
+							without group are listed first.
+						</dd>
+						<dt><code>displayName</code></dt>
+						<dd>
+							Name shown in the popup and on the AWS Switch Role page, unique
+							among entries. In Firefox, also the container name (created if
+							missing).
+						</dd>
+						<dt><code>account</code></dt>
+						<dd>
+							12-digit AWS account ID to switch to. Without Switch Role, the
+							account of the ADFS role.
+						</dd>
+						<dt><code>roleName</code></dt>
+						<dd>
+							Role to assume in that account. Not required when
+							<code>switchRole</code> is <code>false</code>.
+						</dd>
+						<dt><code>color</code></dt>
+						<dd>
+							Color in the popup and of the Firefox container, also sent to AWS
+							as the color of the switched role.
+							<div class="colors" id="colors"></div>
+						</dd>
+						<dt><code>region</code><span class="optional">optional</span></dt>
+						<dd>Console region opened once signed in, e.g. eu-west-3.</dd>
+						<dt><code>adfsRole</code></dt>
+						<dd>
+							ADFS role selected on the AWS SAML page, e.g. ADFS-MY_TEAM_DEV.
+							Each distinct role also gets its own popup button. Not required
+							when <code>selectAdfsRole</code> is <code>false</code>.
+						</dd>
+						<dt>
+							<code>switchRole</code><span class="optional">optional</span>
+						</dt>
+						<dd>
+							<code>false</code> skips the Switch Role page: the console opens
+							with the ADFS role. Default <code>true</code>.
+						</dd>
+						<dt>
+							<code>selectAdfsRole</code><span class="optional">optional</span>
+						</dt>
+						<dd>
+							<code>false</code> leaves the role to pick by hand on the AWS SAML
+							page. Default <code>true</code>.
+						</dd>
+						<dt><code>disabled</code><span class="optional">optional</span></dt>
+						<dd>
+							<code>true</code> hides the entry, and its ADFS role if no other
+							entry uses it, from the popup but keeps it in the settings.
+						</dd>
+					</dl>
+				</section>
+			</aside>
+		</main>
+		<script src="common.js"></script>
+		<script src="platform.js"></script>
+		<script src="options.js"></script>
+	</body>
+</html>
