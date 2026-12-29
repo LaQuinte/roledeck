@@ -9,8 +9,9 @@ rename _Unreleased_ to the version number and date.
 ### Changed
 
 - The extension is now called **Roledeck**, with a new description. Packages are
-  named `roledeck-*`. The Firefox extension ID is unchanged: saved settings are
-  kept.
+  named `roledeck-*`.
+- The Firefox extension ID is now `roledeck@laquinte`, so Firefox installs it as
+  a new extension: copy your settings from the old one, then remove it.
 - The tests and examples only use made-up accounts, roles and app IDs.
 - The settings page, messages and documentation say _AWS tile_ instead of the
   name of one company's tile.
