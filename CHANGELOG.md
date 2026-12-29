@@ -4,7 +4,7 @@ The changes of each version, most recent first, following
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Before a release,
 rename _Unreleased_ to the version number and date.
 
-## [Unreleased]
+## [0.10.0] - 2026-12-29
 
 ### Changed
 
