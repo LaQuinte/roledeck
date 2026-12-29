@@ -1,0 +1,74 @@
+# Changelog
+
+The changes of each version, most recent first, following
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Before a release,
+rename _Unreleased_ to the version number and date.
+
+## [Unreleased]
+
+### Changed
+
+- The extension is now called **Roledeck**, with a new description. Packages are
+  named `roledeck-*`. The Firefox extension ID is unchanged: saved settings are
+  kept.
+- The tests and examples only use made-up accounts, roles and app IDs.
+- The settings page, messages and documentation say _AWS tile_ instead of the
+  name of one company's tile.
+
+### Removed
+
+- Ready-made settings files: teams share theirs outside this repository.
+
+## [0.9.1] - 2026-12-29
+
+### Added
+
+- Filter in the popup, focused when it opens: type part of an entry name or
+  group, then press Enter.
+- Keyboard shortcuts in the popup, listed at its bottom: arrows to pick an
+  entry, Ctrl+Enter (Cmd+Enter) for a new tab, Alt+1 to 4 (Option+1 to 4) for
+  its services.
+- The word _open_ next to the entries that already have a tab.
+- Paul, a UX agent reviewing every change to the user interface and proposing
+  improvements as mockups, and the UI/UX rules he enforces.
+- [TODO.md](TODO.md) items on opening the extension to users outside the
+  company.
+
+### Changed
+
+- New popup layout: the service icons only show on the highlighted or hovered
+  entry, a line separates the entry colors, ADFS roles and apps are compact
+  buttons, and the settings button moves to the top.
+- `showSectionTitles` only applies to the ADFS and Apps titles: the popup no
+  longer has an _AWS roles_ title.
+
+### Fixed
+
+- Popup errors are announced by screen readers.
+- App names were hard to read in the dark theme on a light badge color, now a
+  dot before the name.
+
+### Removed
+
+- References to another project in the coding agent instructions.
+
+## [0.9.0] - 2026-12-29
+
+### Added
+
+- `copyAwsLogin` setting, with its checkbox under **Preferences**: when `false`,
+  clicking an ADFS role button no longer copies `aws login`, and the clipboard
+  is left as is. Defaults to `true`.
+- Tooltip on the ADFS role buttons telling whether `aws login` is copied.
+- [TODO.md](TODO.md), listing possible improvements.
+- Coding agent instructions requiring every change to be recorded in this
+  changelog.
+- `release/chrome/`, written and committed by `pnpm release`: Chrome loads the
+  extension from a clone of the repository, without building or unzipping.
+
+### Changed
+
+- Two entries can no longer share a `displayName`, even when one is disabled.
+  Settings already saved with a duplicate keep working until the next **Save**,
+  which requires renaming one.
+- New gradient in the popup footer.

@@ -1,0 +1,498 @@
+const headerElement_ = getElement("header", HTMLElement);
+const filterElement_ = getElement("filter", HTMLInputElement);
+const filterStatus_ = getElement("filter-status", HTMLElement);
+const entryList_ = getElement("entries", HTMLElement);
+const awsSection_ = getElement("aws-section", HTMLElement);
+const hintsElement_ = getElement("hints", HTMLElement);
+const messageElement_ = getElement("message", HTMLElement);
+
+type EntryRow_ = {
+	readonly element: HTMLElement;
+	readonly button: HTMLButtonElement;
+	readonly shortcuts: readonly HTMLButtonElement[];
+	readonly name: string;
+	readonly searchText: string;
+};
+
+// Rows in display order: the groups come after the entries without a group.
+let rows_: readonly EntryRow_[] = [];
+
+// Row the keyboard acts on: the focused one, else the first one matching the filter.
+let activeRow_: EntryRow_ | null = null;
+
+// Entries without a group go to the top list; each group gets its own titled list, in order of first appearance.
+const groups_ = new Map<
+	string,
+	{ readonly title: HTMLElement; readonly list: HTMLElement }
+>();
+
+let isOpening_ = false;
+
+getElement("settings", HTMLButtonElement).addEventListener("click", () => {
+	void browser.runtime.openOptionsPage();
+	window.close();
+});
+
+// Shows the error of a request, or closes the popup once the request is done.
+function showResult_(result: OpenResult) {
+	if (result.error !== null) {
+		messageElement_.textContent = result.error;
+		return;
+	}
+	window.close();
+}
+
+async function requestEntry_(
+	index: number,
+	newTab: boolean,
+	service: Service | null,
+) {
+	// On macOS, Ctrl+click can fire both "click" and "contextmenu": open only once.
+	if (isOpening_) {
+		return;
+	}
+	isOpening_ = true;
+	messageElement_.textContent = "";
+	let result: OpenResult;
+	try {
+		result = await browser.runtime.sendMessage({
+			type: "open",
+			index,
+			newTab,
+			service,
+		} satisfies Message);
+	} finally {
+		isOpening_ = false;
+	}
+	showResult_(result);
+}
+
+// Click shows the entry tab if already open; Ctrl/Cmd+click or middle click always opens a new one.
+function addOpenListeners_(
+	button: HTMLButtonElement,
+	open: (newTab: boolean) => Promise<void>,
+) {
+	button.addEventListener("click", (event) => {
+		void open(event.ctrlKey || event.metaKey);
+	});
+	button.addEventListener("auxclick", (event) => {
+		if (event.button === 1) {
+			void open(true);
+		}
+	});
+	// On macOS, Ctrl+click fires "contextmenu" instead of "click".
+	button.addEventListener("contextmenu", (event) => {
+		if (!event.ctrlKey) {
+			return;
+		}
+		event.preventDefault();
+		void open(true);
+	});
+}
+
+async function requestAdfsRole_(adfsRole: string, copiesLogin: boolean) {
+	messageElement_.textContent = "";
+	if (copiesLogin) {
+		try {
+			await navigator.clipboard.writeText("aws login");
+		} catch (error) {
+			messageElement_.textContent = `Could not copy AWS login command: ${getErrorMessage(error)}`;
+			return;
+		}
+	}
+
+	const result: OpenResult = await browser.runtime.sendMessage({
+		type: "openAdfsRole",
+		adfsRole,
+	} satisfies Message);
+	showResult_(result);
+}
+
+async function requestApp_(index: number) {
+	messageElement_.textContent = "";
+	const result: OpenResult = await browser.runtime.sendMessage({
+		type: "openApp",
+		index,
+	} satisfies Message);
+	showResult_(result);
+}
+
+// Icon button opening a service of the entry.
+function createShortcutButton_(index: number, entry: Entry, service: Service) {
+	const icon = document.createElement("span");
+	icon.className = `icon icon-${service}`;
+
+	const button = document.createElement("button");
+	button.className = "shortcut";
+	button.title = `${SERVICES[service].label} @ ${entry.displayName}`;
+	button.setAttribute("aria-label", button.title);
+	button.append(icon);
+	addOpenListeners_(button, (newTab) => requestEntry_(index, newTab, service));
+	return button;
+}
+
+function createSwatch_(color: Color) {
+	const swatch = document.createElement("span");
+	swatch.className = "swatch";
+	swatch.style.background = `#${COLORS[color]}`;
+	return swatch;
+}
+
+function createName_(text: string) {
+	const name = document.createElement("span");
+	name.className = "name";
+	name.textContent = text;
+	return name;
+}
+
+// Entry button, followed by its service shortcuts.
+function createEntryRow_(
+	config: Config,
+	entry: Entry,
+	index: number,
+	isOpen: boolean,
+): EntryRow_ {
+	const { region, roleName, adfsRole } = getComputedEntry(config, entry);
+	// Role the entry is signed in as: the switched one, else the ADFS one, else the one picked by hand.
+	const role = roleName ?? adfsRole;
+	const swatch = createSwatch_(entry.color);
+	const button = document.createElement("button");
+	button.className = "entry";
+	button.title = `${entry.displayName}\n${role ? `${role} @ ` : ""}${entry.account}${region ? ` (${region})` : ""}`;
+	button.append(swatch, createName_(entry.displayName));
+	if (isOpen) {
+		// Halo of the entry color around the swatch: the entry already has a tab.
+		swatch.style.boxShadow = `0 0 0 4px #${COLORS[entry.color]}59`;
+		const state = document.createElement("small");
+		state.textContent = "open";
+		button.append(" ", state);
+		button.title +=
+			"\nAlready open: click to show it, Ctrl+click for a new tab.";
+	}
+	addOpenListeners_(button, (newTab) => requestEntry_(index, newTab, null));
+
+	const element = document.createElement("li");
+	element.className = "row";
+	const shortcuts = SERVICE_NAMES.map((service) =>
+		createShortcutButton_(index, entry, service),
+	);
+	element.append(button, ...shortcuts);
+	return {
+		element,
+		button,
+		shortcuts,
+		name: entry.displayName,
+		searchText: `${entry.displayName} ${entry.group ?? ""}`.toLowerCase(),
+	};
+}
+
+// Separates the colors of a list, unless they alternate: a line between most rows would only add noise.
+function markColorBreaks_(
+	items: readonly { readonly row: EntryRow_; readonly color: Color }[],
+) {
+	const starts = items.filter(
+		({ color }, index) => index > 0 && items[index - 1]?.color !== color,
+	);
+	const colorCount = new Set(items.map(({ color }) => color)).size;
+	if (starts.length !== colorCount - 1 || colorCount === items.length) {
+		return;
+	}
+	for (const { row } of starts) {
+		row.element.classList.add("break");
+	}
+}
+
+function setActiveRow_(row: EntryRow_ | null) {
+	activeRow_?.element.classList.remove("active");
+	activeRow_ = row;
+	row?.element.classList.add("active");
+}
+
+// Not for a focused row: scrolling when the mouse is pressed would move the row away before the click.
+function activateFirstRow_() {
+	setActiveRow_(getVisibleRows_()[0] ?? null);
+	window.scrollTo(0, 0);
+}
+
+function getVisibleRows_() {
+	return rows_.filter((row) => !row.element.hidden);
+}
+
+// Keeps the entries whose name or group contains every word typed.
+function applyFilter_() {
+	const words = filterElement_.value.toLowerCase().split(/\s+/).filter(Boolean);
+	for (const row of rows_) {
+		row.element.hidden = !words.every((word) => row.searchText.includes(word));
+	}
+	awsSection_.classList.toggle("filtered", words.length > 0);
+	for (const { title, list } of groups_.values()) {
+		title.hidden = list.querySelector(".row:not([hidden])") === null;
+	}
+	activateFirstRow_();
+	updateFilterStatus_();
+}
+
+// Describes the filter to screen readers, and is only displayed when nothing matches.
+function updateFilterStatus_() {
+	const count = getVisibleRows_().length;
+	filterStatus_.classList.toggle("visually-hidden", activeRow_ !== null);
+	if (activeRow_ === null) {
+		filterStatus_.textContent = "No entry matches this filter.";
+		return;
+	}
+	filterStatus_.textContent = `${count} ${count === 1 ? "entry" : "entries"}, Enter opens ${activeRow_.name}`;
+}
+
+// Moves the focus along the entries, then the ADFS roles and the apps. The first entry is the active one while the
+// filter has the focus: going up to it goes back to the filter.
+function moveFocus_(step: 1 | -1) {
+	const visibleRows = getVisibleRows_();
+	const buttons = [
+		...visibleRows.map((row) => row.button),
+		...document.querySelectorAll<HTMLButtonElement>("button.chip"),
+	];
+	const current = activeRow_?.button ?? document.activeElement;
+	const next = buttons.findIndex((button) => button === current) + step;
+	if (next < 0 || (next === 0 && visibleRows.length > 0)) {
+		filterElement_.focus();
+		return;
+	}
+	buttons[next]?.focus();
+	buttons[next]?.scrollIntoView({ block: "nearest" });
+}
+
+function clickButton_(button: HTMLButtonElement, newTab: boolean) {
+	button.dispatchEvent(
+		new MouseEvent("click", {
+			bubbles: true,
+			cancelable: true,
+			ctrlKey: newTab,
+		}),
+	);
+}
+
+function handleEnter_(event: KeyboardEvent) {
+	const button =
+		event.target instanceof HTMLButtonElement
+			? event.target
+			: activeRow_?.button;
+	event.preventDefault();
+	if (button !== undefined && !event.repeat) {
+		clickButton_(button, event.ctrlKey || event.metaKey);
+	}
+}
+
+// "code" is the physical key: with Alt, or on an AZERTY keyboard, "key" is not the digit.
+function handleServiceKey_(event: KeyboardEvent) {
+	const digit = event.code.match(/^Digit([1-9])$/)?.[1];
+	const shortcut = activeRow_?.shortcuts[Number(digit) - 1];
+	if (shortcut === undefined) {
+		return;
+	}
+	event.preventDefault();
+	if (!event.repeat) {
+		clickButton_(shortcut, false);
+	}
+}
+
+function handleKeydown_(event: KeyboardEvent) {
+	if (event.isComposing) {
+		return;
+	}
+	const hasCommandKey = event.ctrlKey || event.metaKey;
+	if (event.key === "Enter") {
+		handleEnter_(event);
+		return;
+	}
+	if (event.altKey && !hasCommandKey) {
+		handleServiceKey_(event);
+		return;
+	}
+	if (hasCommandKey) {
+		return;
+	}
+	if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+		event.preventDefault();
+		moveFocus_(event.key === "ArrowDown" ? 1 : -1);
+		return;
+	}
+	// Typing goes to the filter from anywhere; Space keeps pressing the focused button.
+	const isTyping = event.key.length === 1 && event.key !== " ";
+	if (isTyping || event.key === "Backspace") {
+		filterElement_.focus();
+	}
+}
+
+// Outside the filter and the entries, no row is active: Enter presses the focused button.
+function handleFocus_(event: FocusEvent) {
+	const { target } = event;
+	if (target === filterElement_) {
+		activateFirstRow_();
+		return;
+	}
+	const focused = rows_.find(
+		(row) => target instanceof Node && row.element.contains(target),
+	);
+	setActiveRow_(focused ?? null);
+}
+
+type KeyLabels_ = { readonly newTab: string; readonly servicePrefix: string };
+
+async function getKeyLabels_(): Promise<KeyLabels_> {
+	const { os } = await browser.runtime.getPlatformInfo();
+	return os === "mac"
+		? { newTab: "⌘ ↵", servicePrefix: "⌥" }
+		: { newTab: "Ctrl ↵", servicePrefix: "Alt+" };
+}
+
+function showHints_({ newTab, servicePrefix }: KeyLabels_) {
+	getElement("new-tab-keys", HTMLElement).textContent = newTab;
+	getElement("service-keys", HTMLElement).textContent =
+		`${servicePrefix}1–${SERVICE_NAMES.length}`;
+	hintsElement_.hidden = false;
+}
+
+function createAppLabel_({ app }: { readonly app: App }) {
+	const name = createName_(app.name);
+	return app.color ? [createSwatch_(app.color), name] : [name];
+}
+
+// Fills a line of buttons, hidden when there is nothing to show.
+function fillSection_<T>(
+	id: string,
+	items: readonly T[],
+	createLabel: (item: T) => readonly Node[],
+	handleClick: (item: T) => Promise<void>,
+	showTitles: boolean,
+	getTooltip: (item: T) => string,
+) {
+	getElement(`${id}-section`, HTMLElement).hidden = items.length === 0;
+	getElement(`${id}-title`, HTMLElement).hidden =
+		items.length === 0 || !showTitles;
+	const list = getElement(id, HTMLElement);
+	for (const item of items) {
+		const button = document.createElement("button");
+		button.className = "chip";
+		button.title = getTooltip(item);
+		button.append(...createLabel(item));
+		button.addEventListener("click", () => {
+			void handleClick(item);
+		});
+
+		const listItem = document.createElement("li");
+		listItem.append(button);
+		list.append(listItem);
+	}
+}
+
+function getGroupList_(group: string | null | undefined) {
+	if (!group) {
+		return entryList_;
+	}
+	const existing = groups_.get(group);
+	if (existing !== undefined) {
+		return existing.list;
+	}
+	const title = document.createElement("h2");
+	title.textContent = group;
+	const list = document.createElement("ul");
+	awsSection_.append(title, list);
+	groups_.set(group, { title, list });
+	return list;
+}
+
+function renderEntries_(config: Config, openNames: ReadonlySet<string>) {
+	// Disabled entries are skipped after "index" is read, so that it still matches config.entries.
+	const items = config.entries.flatMap((entry, index) => {
+		if (!isEnabled(entry)) {
+			return [];
+		}
+		const isOpen = openNames.has(entry.displayName);
+		const row = createEntryRow_(config, entry, index, isOpen);
+		const list = getGroupList_(entry.group);
+		list.append(row.element);
+		return [{ row, list, color: entry.color }];
+	});
+	const itemsByList = [
+		entryList_,
+		...[...groups_.values()].map(({ list }) => list),
+	].map((list) => items.filter((item) => item.list === list));
+	for (const listItems of itemsByList) {
+		markColorBreaks_(listItems);
+	}
+	rows_ = itemsByList.flat().map(({ row }) => row);
+}
+
+// The halo is only a hint: the popup still opens when the open tabs cannot be listed.
+async function getOpenEntryNamesOrNone_() {
+	try {
+		return await platform.getOpenEntryNames();
+	} catch {
+		return new Set<string>();
+	}
+}
+
+async function renderPopup_() {
+	const [config, openNames, keyLabels] = await Promise.all([
+		getConfig(),
+		getOpenEntryNamesOrNone_(),
+		getKeyLabels_(),
+	]);
+	// Index kept with each app, as for entries, to match config.apps once disabled apps are left out.
+	const apps = (config?.apps ?? [])
+		.map((app, index) => ({ app, index }))
+		.filter(({ app }) => isEnabled(app));
+	const hasEntries = config?.entries.some(isEnabled) ?? false;
+	filterElement_.hidden = !hasEntries;
+	awsSection_.hidden = !hasEntries;
+	if (config === null || (!hasEntries && apps.length === 0)) {
+		messageElement_.textContent = "No entry configured yet. Open the settings.";
+		return;
+	}
+	if (hasEntries) {
+		renderEntries_(config, openNames);
+		showHints_(keyLabels);
+		// The user may have typed before the entries were loaded.
+		applyFilter_();
+	}
+
+	const showTitles = config.showSectionTitles !== false;
+	const copiesLogin = config.copyAwsLogin !== false;
+	fillSection_(
+		"adfs-roles",
+		config.showAdfsRoles === false ? [] : getAdfsRoles(config),
+		// The title of the line already says "ADFS".
+		(role) => [createName_(showTitles ? role.replace(/^ADFS-/, "") : role)],
+		(role) => requestAdfsRole_(role, copiesLogin),
+		showTitles,
+		(role) =>
+			`Signs in with ${role}${copiesLogin ? ' and copies "aws login"' : ""}`,
+	);
+	fillSection_(
+		"apps",
+		apps,
+		createAppLabel_,
+		({ index }) => requestApp_(index),
+		showTitles,
+		({ app }) => `Opens ${app.name}`,
+	);
+}
+
+async function loadPopupTheme_() {
+	try {
+		await initializeTheme();
+	} catch (error) {
+		messageElement_.textContent = `Could not load theme: ${getErrorMessage(error)}`;
+	}
+}
+
+filterElement_.addEventListener("input", applyFilter_);
+document.addEventListener("keydown", handleKeydown_);
+document.addEventListener("focusin", handleFocus_);
+// The header grows with an error: scrolling to a focused button must still stop below it.
+new ResizeObserver(() => {
+	document.documentElement.style.scrollPaddingTop = `${headerElement_.offsetHeight + 8}px`;
+}).observe(headerElement_);
+
+void renderPopup_();
+void loadPopupTheme_();

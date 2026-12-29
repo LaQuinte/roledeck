@@ -1,0 +1,12 @@
+{
+	"compilerOptions": {
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"target": "es2024",
+		"lib": ["es2024", "dom", "dom.iterable"],
+		"types": ["firefox-webext-browser"],
+		"noEmit": true,
+		"noEmitOnError": true
+	},
+	"include": ["extension/**/*.ts", "platforms/firefox/**/*.ts"]
+}

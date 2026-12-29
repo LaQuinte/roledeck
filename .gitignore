@@ -1,0 +1,36 @@
+# Build and signing artifacts
+build/
+dist/
+web-ext-artifacts/
+*.xpi
+*.zip
+.amo-upload-uuid
+.web-extension-id
+
+# Design explorations of the UX agent
+mockups/
+
+# Node / web-ext
+node_modules/
+npm-debug.log*
+.npm/
+
+# Secrets (AMO API keys, signing keys, local env)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db

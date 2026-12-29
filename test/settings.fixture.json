@@ -1,0 +1,41 @@
+{
+	"tenantId": "00000000-0000-4000-8000-000000000001",
+	"awsAppId": "00000000-0000-4000-8000-000000000002",
+	"region": "eu-west-3",
+	"entries": [
+		{
+			"displayName": "my-app-dev",
+			"account": "123456789012",
+			"roleName": "my-app-role",
+			"color": "green",
+			"adfsRole": "ADFS-MY_TEAM_DEV"
+		},
+		{
+			"displayName": "my-app-prod",
+			"account": "210987654321",
+			"roleName": "my-app-role",
+			"color": "red",
+			"adfsRole": "ADFS-MY_TEAM_OPS"
+		},
+		{
+			"displayName": "-sandbox-",
+			"account": "111122223333",
+			"roleName": "sandbox-role",
+			"color": "blue",
+			"adfsRole": "ADFS-SANDBOX"
+		}
+	],
+	"apps": [
+		{
+			"name": "Datadog",
+			"appId": "00000000-0000-4000-8000-000000000003",
+			"url": "https://app.datadoghq.eu/apm/traces",
+			"color": "purple"
+		},
+		{
+			"name": "Workday",
+			"appId": "00000000-0000-4000-8000-000000000004",
+			"color": "orange"
+		}
+	]
+}
