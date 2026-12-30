@@ -4,6 +4,19 @@ The changes of each version, most recent first, following
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Before a release,
 rename _Unreleased_ to the version number and date.
 
+## [Unreleased]
+
+### Added
+
+- `release/firefox/`, holding the last `.xpi` signed by Mozilla: Firefox
+  installs the extension from the repository, without building it.
+
+### Changed
+
+- When no entry contains the text typed in the popup filter, it finds entries
+  from the first letters of the parts of their name or group, in order: `mapr`
+  finds `machin-prod`.
+
 ## [0.10.0] - 2026-12-29
 
 ### Changed

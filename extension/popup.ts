@@ -218,11 +218,52 @@ function getVisibleRows_() {
 	return rows_.filter((row) => !row.element.hidden);
 }
 
-// Keeps the entries whose name or group contains every word typed.
+// Whether the text chains the beginnings of some parts, in order: "mapr" for "machin" and "prod".
+function isChainOfPrefixes_(text: string, parts: readonly string[]): boolean {
+	if (text === "") {
+		return true;
+	}
+	const [part, ...nextParts] = parts;
+	if (part === undefined) {
+		return false;
+	}
+	for (let length = 1; length <= part.length; length++) {
+		if (!text.startsWith(part.slice(0, length))) {
+			break;
+		}
+		if (isChainOfPrefixes_(text.slice(length), nextParts)) {
+			return true;
+		}
+	}
+	return isChainOfPrefixes_(text, nextParts);
+}
+
+function isWordMatching_(word: string, searchText: string) {
+	return (
+		searchText.includes(word) ||
+		isChainOfPrefixes_(word, searchText.split(/[^\p{L}\p{N}]+/u))
+	);
+}
+
+// Entries whose name or group contains every word typed. Prefix chains only count when there is none: "prod" also
+// chains "payments-ro-dev", and Enter must not open it instead of a prod entry.
+function getMatchingRows_(words: readonly string[]) {
+	const rows = rows_.filter((row) =>
+		words.every((word) => row.searchText.includes(word)),
+	);
+	if (rows.length > 0) {
+		return rows;
+	}
+	return rows_.filter((row) =>
+		words.every((word) => isWordMatching_(word, row.searchText)),
+	);
+}
+
 function applyFilter_() {
 	const words = filterElement_.value.toLowerCase().split(/\s+/).filter(Boolean);
+	const matchingRows = new Set(getMatchingRows_(words));
 	for (const row of rows_) {
-		row.element.hidden = !words.every((word) => row.searchText.includes(word));
+		row.element.hidden = !matchingRows.has(row);
 	}
 	awsSection_.classList.toggle("filtered", words.length > 0);
 	for (const { title, list } of groups_.values()) {

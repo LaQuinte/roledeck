@@ -36,9 +36,25 @@ and lands on the console in the chosen region.
 
 > A temporary add-on is removed when Firefox closes. Repeat steps 3–4 after each
 > restart. The settings are kept. To keep it installed, see
-> [Install permanently without the marketplace](#install-permanently-without-the-marketplace).
+> [Install in Firefox without building](#install-in-firefox-without-building).
 
 ## How-to guides
+
+### Install in Firefox without building
+
+[release/firefox/](release/firefox) holds the last Firefox version signed by
+Mozilla: Node.js is not needed, and the extension stays installed when Firefox
+closes. Requires Firefox 142 or later.
+
+1. Clone this repository, or download the `.xpi` file of
+   [release/firefox/](release/firefox).
+2. Type `about:addons` in the address bar, click the gear icon > **Install
+   Add-on From File…** and select the `.xpi`.
+3. Click the extension icon, then **Settings**, paste your settings and click
+   **Save**.
+
+To update, run `git pull` or download the new `.xpi`, then repeat step 2: the
+settings are kept.
 
 ### Install in Chrome
 
@@ -160,12 +176,14 @@ yourself.
    [requires its sources](https://extensionworkshop.com/documentation/publish/source-code-submission/):
    the release writes them to `roledeck-<version>-sources.zip`.
 
-3. In Firefox, type `about:addons` in the address bar, click the gear icon >
-   **Install Add-on From File…** and select the signed `.xpi`.
+3. Replace the `.xpi` of [release/firefox/](release/firefox) with the signed
+   one, renamed `roledeck-firefox-signed-<version>.xpi`. In `dist/`,
+   `roledeck-firefox-<version>.xpi` is the unsigned package.
+4. Commit `release/firefox/` and push.
+5. [Install it in Firefox](#install-in-firefox-without-building).
 
 AMO refuses to sign the same version twice: release a new version before signing
-again. There is no automatic update: install the new `.xpi` the same way,
-settings are kept.
+again. There is no automatic update: each user installs the new `.xpi`.
 
 #### Option B: unsigned (Developer Edition, Nightly or ESR only)
 
@@ -290,7 +308,8 @@ hovering its name.
 
 1. Press **Alt+Shift+A** (**Option+Shift+A** on macOS) to open the popup.
 2. Type part of the entry name or group, e.g. `prod`. Several words narrow the
-   list: `prod my-app`.
+   list: `prod my-app`. When nothing contains the text, the first letters of the
+   parts of the name or group, in order, also work: `myapr` finds `my-app-prod`.
 3. Press **Enter** to open the highlighted entry.
 
 | Key                                | Action                                                 |

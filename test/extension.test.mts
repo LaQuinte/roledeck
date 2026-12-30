@@ -381,6 +381,42 @@ test("the popup keys act on the first entry matching every word of the filter", 
 	]);
 });
 
+test("the filter matches the beginnings of the parts of a name, in order", async () => {
+	const [entry] = settings.entries;
+	const names = [
+		"bidule-dev",
+		"machin-dev",
+		"bidule-prod",
+		"machin-prod",
+		"map-dev",
+		"payments-ro-dev",
+	];
+	const popup = await loadPopup({
+		...settings,
+		entries: names.map((displayName) => ({ ...entry, displayName })),
+	});
+	const getMatches = (text: string) => {
+		popup.filter(text);
+		const rows = popup.elements.entries!.children;
+		return names.filter((_, index) => !rows[index]!.hidden);
+	};
+
+	assert.deepEqual(getMatches("mapr"), ["machin-prod"]);
+	assert.deepEqual(getMatches("machinprod"), ["machin-prod"]);
+	assert.deepEqual(getMatches("bide"), ["bidule-dev"]);
+	assert.deepEqual(getMatches("chin"), ["machin-dev", "machin-prod"]);
+	assert.deepEqual(getMatches("ma pr"), ["machin-prod"]);
+	assert.deepEqual(getMatches("map"), ["map-dev"]);
+	assert.deepEqual(getMatches("prod"), ["bidule-prod", "machin-prod"]);
+	assert.deepEqual(getMatches("prma"), []);
+	assert.deepEqual(getMatches("mn"), []);
+	popup.filter("mapr");
+	await popup.press({ key: "Enter" });
+	assert.deepEqual(popup.sent, [
+		{ type: "open", index: 3, newTab: false, service: null },
+	]);
+});
+
 test("the theme follows system changes until a fixed theme is selected", async () => {
 	let onSystemChange = () => {};
 	let onStorageChange: (changes: object, area: string) => void = () => {};

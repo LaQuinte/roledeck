@@ -3,6 +3,8 @@ build/
 dist/
 web-ext-artifacts/
 *.xpi
+# Signed by Mozilla, installed by users from the repository
+!release/firefox/*.xpi
 *.zip
 .amo-upload-uuid
 .web-extension-id
