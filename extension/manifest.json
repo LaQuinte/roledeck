@@ -1,7 +1,7 @@
 {
 	"manifest_version": 3,
 	"name": "Roledeck",
-	"version": "0.10.0",
+	"version": "0.10.1",
 	"description": "Your AWS roles, one flip away: open any console in one click, signed in with the right account, role and region.",
 	"icons": {
 		"48": "icons/icon.svg",
