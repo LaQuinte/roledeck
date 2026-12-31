@@ -6,21 +6,21 @@ rename _Unreleased_ to the version number and date.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-31
+
 ### Added
 
 - `release/firefox/`, holding the last `.xpi` signed by Mozilla: Firefox
   installs the extension from the repository, without building it.
-- More service icons to choose in `services`: SSM Parameter Store, CloudWatch
-  Logs, IAM, SNS, EventBridge, ECS, ECR, EKS, KMS and VPC. Older versions refuse
-  their names: add them to shared settings files once everyone has updated.
+- `services` setting: the service icons of the popup entries, up to 5 among 23,
+  adding Cognito, SQS, CloudFormation, Aurora and RDS, API Gateway, Route 53,
+  CloudFront, Step Functions, EC2, SSM Parameter Store, CloudWatch Logs, IAM,
+  SNS, EventBridge, ECS, ECR, EKS, KMS and VPC. Older versions refuse the key:
+  add it to shared settings files once everyone has updated.
 - The settings page shows the icon of each service next to its name, under
   **Fields**.
 - **→** and **←** in the popup choose a service of the highlighted entry, named
   at the bottom of the popup.
-- `services` setting: the service icons of the popup entries, up to 5 among 13,
-  adding Cognito, SQS, CloudFormation, Aurora and RDS, API Gateway, Route 53,
-  CloudFront, Step Functions and EC2. Older versions refuse the key: add it to
-  shared settings files once everyone has updated.
 - Tabs on the settings page: **JSON**, **Setup**, where the myapps link of the
   AWS tile fills `tenantId` and `awsAppId`, and **Import**, for an _AWS Extend
   Switch Roles_ configuration.
