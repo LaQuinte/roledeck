@@ -44,6 +44,10 @@
 			* {
 				box-sizing: border-box;
 			}
+			/* The tabs differ in height: a scrollbar must not shift the page sideways. */
+			html {
+				scrollbar-gutter: stable;
+			}
 			body {
 				margin: 0;
 				background: var(--bg);
@@ -54,6 +58,7 @@
 			}
 			header {
 				display: flex;
+				flex-wrap: wrap;
 				align-items: center;
 				gap: 14px;
 				padding: 18px 32px;
@@ -74,6 +79,38 @@
 				margin: 0;
 				color: #c6cdd5;
 				font-size: 13px;
+			}
+			header nav {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 4px 12px;
+				margin-left: auto;
+			}
+			header a {
+				padding: 4px 8px;
+				border-radius: 4px;
+				color: #c6cdd5;
+				font-size: 13px;
+				text-decoration: none;
+			}
+			header a:hover {
+				color: #fff;
+				text-decoration: underline;
+			}
+			header a:focus-visible {
+				outline: 2px solid var(--accent);
+			}
+			header small {
+				display: block;
+				font-size: 12px;
+			}
+			.visually-hidden {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				overflow: hidden;
+				clip-path: inset(50%);
+				white-space: nowrap;
 			}
 			main {
 				display: grid;
@@ -191,11 +228,17 @@
 			.json-literal {
 				color: var(--json-literal);
 			}
-			.actions {
+			.toolbar {
 				display: flex;
-				align-items: flex-start;
+				align-items: center;
 				gap: 12px;
-				margin-top: 14px;
+				margin-bottom: 12px;
+			}
+			.toolbar h2 {
+				margin: 0 auto 0 0;
+			}
+			#status {
+				margin-bottom: 14px;
 			}
 			button {
 				flex: none;
@@ -216,22 +259,127 @@
 				outline: 2px solid var(--text);
 				outline-offset: 2px;
 			}
-			#status {
+			.status {
 				flex: 1;
 				padding: 6px 12px;
 				border-radius: 8px;
 				white-space: pre-line;
 			}
-			#status:empty {
+			.status:empty {
 				display: none;
 			}
-			#status.ok {
+			.status.ok {
 				color: var(--ok);
 				background: var(--ok-bg);
 			}
-			#status.error {
+			.status.error {
 				color: var(--error);
 				background: var(--error-bg);
+			}
+			.status.info {
+				background: var(--code);
+			}
+			.tabs {
+				display: flex;
+				gap: 4px;
+				margin-bottom: 14px;
+				border-bottom: 1px solid var(--border);
+			}
+			button[role="tab"] {
+				padding: 6px 14px;
+				border-bottom: 3px solid transparent;
+				border-radius: 0;
+				background: transparent;
+				color: var(--muted);
+			}
+			button[role="tab"]:hover {
+				background: var(--code);
+			}
+			button[role="tab"][aria-selected="true"] {
+				border-bottom-color: var(--text);
+				color: var(--text);
+			}
+			.panel:not([hidden]) {
+				display: grid;
+				gap: 6px;
+			}
+			.panel p {
+				margin: 0;
+			}
+			.panel label {
+				margin-top: 6px;
+			}
+			#link-unavailable,
+			#link-missing {
+				padding: 8px 12px;
+				border: 1px solid var(--accent);
+				border-radius: 8px;
+			}
+			#myapps-link,
+			#import-text {
+				width: 100%;
+				padding: 6px 10px;
+				border: 1px solid var(--muted);
+				border-radius: 8px;
+				background: var(--bg);
+				color: var(--text);
+				font:
+					13px/1.5 ui-monospace,
+					monospace;
+			}
+			#import-text {
+				resize: vertical;
+			}
+			#myapps-link[aria-invalid="true"] {
+				border-color: var(--error);
+			}
+			.panel :focus-visible,
+			#import-report:focus-visible,
+			#import-warnings:focus-visible {
+				outline: 2px solid var(--text);
+				outline-offset: 2px;
+			}
+			#import-file {
+				min-height: 24px;
+			}
+			button.secondary {
+				justify-self: start;
+				margin-top: 6px;
+				border: 1px solid var(--muted);
+				background: transparent;
+				color: var(--text);
+			}
+			button.secondary:hover {
+				background: var(--code);
+			}
+			#import-report:not(:empty) {
+				margin-bottom: 10px;
+			}
+			#import-warnings {
+				max-height: 160px;
+				margin: 0 0 10px;
+				padding-left: 20px;
+				overflow: auto;
+				color: var(--muted);
+			}
+			#save-state {
+				color: var(--muted);
+				white-space: nowrap;
+			}
+			#save-state.saved {
+				color: var(--ok);
+			}
+			#preferences-status {
+				margin-top: 12px;
+			}
+			/* Stays rendered when empty: screen readers can miss a hidden live region. */
+			#link-status:empty,
+			#import-report:empty,
+			#import-status:empty,
+			#preferences-status:empty {
+				display: block;
+				margin: 0;
+				padding: 0;
 			}
 			dl {
 				margin: 0;
@@ -271,7 +419,7 @@
 				font-size: 12px;
 				font-weight: 400;
 			}
-			.colors {
+			.values {
 				display: flex;
 				flex-wrap: wrap;
 				gap: 4px 10px;
@@ -299,24 +447,138 @@
 				<h1>Roledeck</h1>
 				<p>Settings</p>
 			</div>
+			<nav aria-label="Project links">
+				<a
+					href="https://github.com/LaQuinte/roledeck"
+					target="_blank"
+					rel="noopener"
+					>GitHub repository <span aria-hidden="true">↗</span>
+					<span class="visually-hidden">(opens in a new tab)</span></a
+				>
+				<a
+					id="firefox-link"
+					href="https://www.mozilla.org/firefox/"
+					target="_blank"
+					rel="noopener"
+					hidden
+					>Download Firefox <span aria-hidden="true">↗</span>
+					<span class="visually-hidden">(opens in a new tab)</span>
+					<small
+						>Roledeck works best with it
+						<span aria-hidden="true">;)</span></small
+					></a
+				>
+			</nav>
 		</header>
 		<main>
 			<section>
-				<h2>Configuration</h2>
+				<div class="toolbar">
+					<h2>Configuration</h2>
+					<span id="save-state" role="status"></span>
+					<button id="save">Save</button>
+				</div>
 				<p id="setup-note" hidden></p>
-				<div class="editor">
-					<pre id="highlight" aria-hidden="true"></pre>
+				<div class="tabs" role="tablist" aria-label="Configuration views">
+					<button id="tab-json" role="tab" aria-controls="panel-json">
+						JSON
+					</button>
+					<button id="tab-setup" role="tab" aria-controls="panel-setup">
+						Setup
+					</button>
+					<button id="tab-import" role="tab" aria-controls="panel-import">
+						Import
+					</button>
+				</div>
+				<div id="status" class="status" role="status"></div>
+				<div id="panel-json" role="tabpanel" aria-labelledby="tab-json">
+					<div
+						id="import-report"
+						class="status"
+						role="status"
+						tabindex="-1"
+					></div>
+					<ul
+						id="import-warnings"
+						tabindex="0"
+						aria-label="Import warnings"
+						hidden
+					></ul>
+					<div class="editor">
+						<pre id="highlight" aria-hidden="true"></pre>
+						<textarea
+							id="config"
+							spellcheck="false"
+							wrap="off"
+							aria-label="Configuration (JSON)"
+						></textarea>
+					</div>
+				</div>
+				<div
+					id="panel-setup"
+					class="panel"
+					role="tabpanel"
+					aria-labelledby="tab-setup"
+					hidden
+				>
+					<div id="link-unavailable" hidden>
+						<p>The JSON is not valid: fix it to change the link.</p>
+						<button id="show-json" type="button" class="secondary">
+							Show the JSON
+						</button>
+					</div>
+					<label for="myapps-link">myapps link of the AWS tile</label>
+					<input
+						id="myapps-link"
+						type="url"
+						autocomplete="off"
+						spellcheck="false"
+						aria-describedby="myapps-link-hint"
+					/>
+					<p id="myapps-link-hint" class="hint">
+						On myapps, open the menu <em>...</em> of the AWS tile and click
+						<em>Copy link</em>. It gives <code>tenantId</code> and
+						<code>awsAppId</code>.
+					</p>
+					<div id="link-status" class="status" role="status"></div>
+				</div>
+				<form
+					id="panel-import"
+					class="panel"
+					role="tabpanel"
+					aria-labelledby="tab-import"
+					novalidate
+					hidden
+				>
+					<div id="link-missing" hidden>
+						<p>
+							First, add your myapps link: the AWS Extend Switch Roles
+							configuration does not contain it.
+						</p>
+						<button id="add-link" type="button" class="secondary">
+							Add the myapps link
+						</button>
+					</div>
+					<p class="hint">
+						Replaces the entries and keeps your apps and preferences. Nothing is
+						saved until you click Save.
+					</p>
+					<label for="import-text">AWS Extend Switch Roles configuration</label>
 					<textarea
-						id="config"
+						id="import-text"
+						rows="12"
 						spellcheck="false"
 						wrap="off"
-						aria-label="Configuration (JSON)"
+						aria-describedby="import-text-hint"
 					></textarea>
-				</div>
-				<div class="actions">
-					<button id="save">Save</button>
-					<div id="status" role="status"></div>
-				</div>
+					<p id="import-text-hint" class="hint">
+						In that extension, click <em>Configure</em>, then copy the whole
+						text box.
+					</p>
+					<label for="import-file">Or load it from a file</label>
+					<input id="import-file" type="file" />
+					<button type="submit" class="secondary">Import into editor</button>
+					<div id="import-status" class="status" role="status"></div>
+				</form>
 			</section>
 			<aside>
 				<section>
@@ -347,12 +609,13 @@
 							<code>aws login</code> on ADFS role click</label
 						>
 					</div>
+					<div id="preferences-status" class="status" role="status"></div>
 					<p id="preferences-note" class="hint">
-						Shortcut controls require valid JSON. Save the configuration to
-						apply them.
+						Once the configuration is saved, preferences are saved as soon as
+						you change them.
 					</p>
 				</section>
-				<section>
+				<section id="fields-help">
 					<h2>Fields</h2>
 					<p class="hint">
 						myapps links (tile <em>...</em> &gt; <em>Copy link</em>) look like
@@ -393,6 +656,13 @@
 						<dd>
 							<code>false</code> leaves the clipboard untouched when clicking an
 							ADFS role. Default <code>true</code>.
+						</dd>
+						<dt><code>services</code><span class="optional">optional</span></dt>
+						<dd>
+							Service icons of every entry, 5 at most, in this order. Default
+							<code>["lambda", "dynamodb", "s3", "secretsmanager"]</code>,
+							<code>[]</code> hides them. Values:
+							<div class="values" id="services"></div>
 						</dd>
 						<dt><code>apps</code><span class="optional">optional</span></dt>
 						<dd>
@@ -450,7 +720,7 @@
 						<dd>
 							Color in the popup and of the Firefox container, also sent to AWS
 							as the color of the switched role.
-							<div class="colors" id="colors"></div>
+							<div class="values" id="colors"></div>
 						</dd>
 						<dt><code>region</code><span class="optional">optional</span></dt>
 						<dd>Console region opened once signed in, e.g. eu-west-3.</dd>
@@ -484,7 +754,14 @@
 			</aside>
 		</main>
 		<script src="common.js"></script>
+		<script src="validation.js"></script>
 		<script src="platform.js"></script>
-		<script src="options.js"></script>
+		<script src="options/aesr.js"></script>
+		<script src="options/editor.js"></script>
+		<script src="options/preferences.js"></script>
+		<script src="options/tabs.js"></script>
+		<script src="options/link.js"></script>
+		<script src="options/import.js"></script>
+		<script src="options/main.js"></script>
 	</body>
 </html>
