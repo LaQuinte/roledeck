@@ -32,7 +32,30 @@ function flush() {
 	return new Promise(setImmediate);
 }
 
+// Scripts of the background and of the popup, in the order the browser loads them.
+function getBackgroundScripts(target: "firefox" | "chrome") {
+	const read = (file: string) =>
+		fs.readFileSync(path.join(root, "build", target, file), "utf8");
+	if (target === "firefox") {
+		return JSON.parse(read("manifest.json")).background.scripts as string[];
+	}
+	return [...read("worker.js").matchAll(/"([^"]+\.js)"/g)].map(
+		(match) => match[1]!,
+	);
+}
+
+function getPopupScripts(target: "firefox" | "chrome") {
+	const html = fs.readFileSync(
+		path.join(root, "build", target, "popup.html"),
+		"utf8",
+	);
+	return [...html.matchAll(/<script src="([^"]+)">/g)].map(
+		(match) => match[1]!,
+	);
+}
+
 // Runs the built extension scripts as the browser does: plain scripts sharing one global scope.
+// "background.js" and "popup.js" stand for all the scripts of the background and of the popup.
 function load(
 	files: string[],
 	browser?: object,
@@ -45,10 +68,13 @@ function load(
 		browser,
 		...globals,
 	});
-	// background.js needs the platform adapter, loaded before it as the manifest does.
-	const scripts = files.flatMap((file) =>
-		file === "background.js" ? ["platform.js", file] : [file],
-	);
+	let scripts = files;
+	if (files.includes("background.js")) {
+		scripts = getBackgroundScripts(target);
+	} else if (files.includes("popup.js")) {
+		// The popup tests give a fake "platform".
+		scripts = getPopupScripts(target).filter((file) => file !== "platform.js");
+	}
 	for (const file of scripts) {
 		const source = fs.readFileSync(
 			path.join(root, "build", target, file),

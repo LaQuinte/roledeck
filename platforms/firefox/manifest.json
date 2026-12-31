@@ -15,6 +15,14 @@
 		"clipboardWrite"
 	],
 	"background": {
-		"scripts": ["common.js", "platform.js", "background.js"]
+		"scripts": [
+			"common.js",
+			"platform.js",
+			"background/pending.js",
+			"background/actions.js",
+			"background/steps.js",
+			"background/migration.js",
+			"background/main.js"
+		]
 	}
 }

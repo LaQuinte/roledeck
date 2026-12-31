@@ -83,6 +83,17 @@ function composeMyAppsUrl(config: Config, appId: string) {
 	return `https://launcher.myapps.microsoft.com/api/signin/${appId}?tenantId=${config.tenantId}`;
 }
 
+// Tenant ID and app ID of a myapps link, or null when "link" is not one.
+function parseMyAppsLink(link: string) {
+	const url = URL.parse(link.trim());
+	const tenantId = url?.searchParams.get("tenantId");
+	const appId = url?.pathname.split("/").pop();
+	if (!isMatching(tenantId, GUID) || !isMatching(appId, GUID)) {
+		return null;
+	}
+	return { tenantId, appId };
+}
+
 const REGION_ = /^[a-z]{2}(-[a-z]+)+-\d+$/;
 
 // Shortcuts shown on each entry row; "page" and "hash" surround the region in the console URL.

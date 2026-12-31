@@ -22,6 +22,8 @@ rename _Unreleased_ to the version number and date.
   single link.
 - The version computation of the release script is in its own file,
   `scripts/version.mts`.
+- The source of the background and the popup is split into one folder each, one
+  file per concern.
 
 ## [0.10.0] - 2026-12-29
 

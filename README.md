@@ -425,13 +425,13 @@ when the extension is updated or reloaded.
 
 The extension drives the usual manual flow for you, in a tab it opened itself.
 
-1. **Popup** ([extension/popup.ts](extension/popup.ts)): you pick an entry or an
-   ADFS role, with the mouse or the keyboard.
-2. **Background** ([extension/background.ts](extension/background.ts)): if the
-   entry already has a tab and you did not Ctrl+click, it shows that tab and
-   stops here. Otherwise it opens a tab (in the container `displayName` in
-   Firefox, created if missing), remembers _"this tab must open this entry"_,
-   then loads the AWS myapps link built from `tenantId` and `awsAppId`.
+1. **Popup** ([extension/popup/](extension/popup)): you pick an entry or an ADFS
+   role, with the mouse or the keyboard.
+2. **Background** ([extension/background/](extension/background)): if the entry
+   already has a tab and you did not Ctrl+click, it shows that tab and stops
+   here. Otherwise it opens a tab (in the container `displayName` in Firefox,
+   created if missing), remembers _"this tab must open this entry"_, then loads
+   the AWS myapps link built from `tenantId` and `awsAppId`.
 3. **SAML page** ([extension/content/saml.ts](extension/content/saml.ts)): after
    ADFS sign-in, AWS lists the available roles. The script selects the
    configured ADFS role and clicks **Sign in**. When the entry skips _Switch
