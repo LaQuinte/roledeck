@@ -114,13 +114,26 @@ const SERVICES = {
         hash: "#/statemachines",
     },
     ec2: { label: "EC2", page: "ec2/home", hash: "#Instances:" },
+    ssm: {
+        label: "SSM Parameter Store",
+        page: "systems-manager/parameters",
+        hash: "",
+    },
+    cloudwatch: {
+        label: "CloudWatch Logs",
+        page: "cloudwatch/home",
+        hash: "#logsV2:log-groups",
+    },
+    iam: { label: "IAM", page: "iam/home", hash: "#/roles" },
+    sns: { label: "SNS", page: "sns/v3/home", hash: "#/topics" },
+    eventbridge: { label: "EventBridge", page: "events/home", hash: "#/rules" },
+    ecs: { label: "ECS", page: "ecs/v2/clusters", hash: "" },
+    ecr: { label: "ECR", page: "ecr/repositories", hash: "" },
+    eks: { label: "EKS", page: "eks/home", hash: "#/clusters" },
+    kms: { label: "KMS", page: "kms/home", hash: "#/kms/keys" },
+    vpc: { label: "VPC", page: "vpcconsole/home", hash: "#vpcs:" },
 };
-const DEFAULT_SERVICES_ = [
-    "lambda",
-    "dynamodb",
-    "s3",
-    "secretsmanager",
-];
+const DEFAULT_SERVICES_ = ["s3", "ec2", "lambda"];
 // Shortcuts shown on each entry row, in order.
 function getServices(config) {
     return config.services ?? DEFAULT_SERVICES_;

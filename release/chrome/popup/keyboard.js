@@ -18,6 +18,41 @@ function moveFocus_(step) {
     buttons[next]?.focus();
     buttons[next]?.scrollIntoView({ block: "nearest" });
 }
+// Moves along the active row: its entry, then its services. In the filter, the arrows move the caret; only → at the
+// end of the text leaves it. The first entry is the filter's: going back to it from a service goes to the filter.
+function moveAlongRow_(event, step) {
+    const row = activeRow;
+    if (row === null) {
+        return;
+    }
+    const isInFilter = event.target === filterElement;
+    const isAtEnd = filterElement.selectionStart === filterElement.value.length;
+    // A held → stops at the end of the text: leaving the filter takes a new press.
+    if (isInFilter && (step < 0 || !isAtEnd || event.repeat)) {
+        return;
+    }
+    const buttons = [row.button, ...row.shortcuts];
+    const current = isInFilter
+        ? 0
+        : buttons.findIndex((button) => button === event.target);
+    const next = current < 0 ? undefined : buttons[current + step];
+    if (next === undefined) {
+        return;
+    }
+    event.preventDefault();
+    if (next === row.button && row === getVisibleRows()[0]) {
+        filterElement.focus();
+        return;
+    }
+    next.focus();
+}
+// The hint names the focused service: its icon alone may not be enough to tell. It takes the place of the service
+// keys, to keep the hints on one line.
+function updateOpenHint(serviceLabel) {
+    getElement("open-label", HTMLElement).textContent =
+        serviceLabel === null ? "Open" : `Open ${serviceLabel}`;
+    getElement("service-hint", HTMLElement).hidden = serviceLabel !== null;
+}
 function clickButton_(button, newTab) {
     button.dispatchEvent(new MouseEvent("click", {
         bubbles: true,
@@ -65,6 +100,13 @@ function handleKeydown_(event) {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
         moveFocus_(event.key === "ArrowDown" ? 1 : -1);
+        return;
+    }
+    // Shift+arrow selects text in the filter.
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        if (!event.shiftKey) {
+            moveAlongRow_(event, event.key === "ArrowRight" ? 1 : -1);
+        }
         return;
     }
     // Typing goes to the filter from anywhere; Space keeps pressing the focused button.
