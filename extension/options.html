@@ -216,22 +216,34 @@
 				outline: 2px solid var(--text);
 				outline-offset: 2px;
 			}
-			#status {
+			.status {
 				flex: 1;
 				padding: 6px 12px;
 				border-radius: 8px;
 				white-space: pre-line;
 			}
-			#status:empty {
+			.status:empty {
 				display: none;
 			}
-			#status.ok {
+			.status.ok {
 				color: var(--ok);
 				background: var(--ok-bg);
 			}
-			#status.error {
+			.status.error {
 				color: var(--error);
 				background: var(--error-bg);
+			}
+			.status.info {
+				background: var(--code);
+			}
+			#preferences-status {
+				margin-top: 12px;
+			}
+			/* Stays rendered when empty: screen readers can miss a hidden live region. */
+			#preferences-status:empty {
+				display: block;
+				margin: 0;
+				padding: 0;
 			}
 			dl {
 				margin: 0;
@@ -315,7 +327,7 @@
 				</div>
 				<div class="actions">
 					<button id="save">Save</button>
-					<div id="status" role="status"></div>
+					<div id="status" class="status" role="status"></div>
 				</div>
 			</section>
 			<aside>
@@ -347,9 +359,10 @@
 							<code>aws login</code> on ADFS role click</label
 						>
 					</div>
+					<div id="preferences-status" class="status" role="status"></div>
 					<p id="preferences-note" class="hint">
-						Shortcut controls require valid JSON. Save the configuration to
-						apply them.
+						Once the configuration is saved, preferences are saved as soon as
+						you change them.
 					</p>
 				</section>
 				<section>

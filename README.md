@@ -245,8 +245,10 @@ Use the checkboxes to enable or disable all existing MyApps shortcuts, show or
 hide ADFS role shortcuts and section titles in the popup, and choose whether an
 ADFS role button copies `aws login`: uncheck it to keep what is in your
 clipboard. A mixed MyApps selection is shown as indeterminate; changing it
-replaces each app's `disabled` value. These checkboxes update the JSON; click
-**Save** to apply the changes. The JSON must be valid before the checkboxes can
+replaces each app's `disabled` value. A click on a checkbox updates the JSON and
+saves that preference at once; your other edits of the JSON are only saved with
+**Save**. Before the first **Save**, there is nothing to update yet: click it to
+save the whole configuration. The JSON must be valid before the checkboxes can
 be used.
 
 ### Add another account or role
@@ -447,6 +449,21 @@ The extension drives the usual manual flow for you, in a tab it opened itself.
    ([extension/content/console.ts](extension/content/console.ts)): if a service
    icon was clicked, the script redirects to that service; else, if the entry
    has a region (its own `region` or the top-level one), to that region. Done.
+
+**Why forms, and not a single link.** With this federation (myapps to AWS
+through IAM SAML), no URL can carry the whole sign-in, so for now the extension
+has to submit the forms:
+
+- AWS documents no URL parameter to pick the role on the SAML page, and shows
+  that page as soon as you have several roles.
+- The _Switch Role_ URL prefills the form, but AWS still waits for the button.
+- Passing that URL as `RelayState` in the myapps link, to go straight to _Switch
+  Role_, does not work.
+
+[IAM Identity Center](https://docs.aws.amazon.com/singlesignon/latest/userguide/createshortcutlink.html)
+has direct links to an account and role, but it is another way to federate. The
+extension could also open the session itself through AWS STS; it does not,
+because it would then handle your AWS credentials.
 
 Key points:
 

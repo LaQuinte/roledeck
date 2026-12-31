@@ -27,7 +27,17 @@ const sectionTitlesElement_ = getElement(
 );
 const awsLoginElement_ = getElement("copy-aws-login", HTMLInputElement);
 const preferencesNote_ = getElement("preferences-note", HTMLElement);
+const preferencesStatus_ = getElement("preferences-status", HTMLElement);
 let savedTheme_: Theme = "system";
+let hasUnsavedEdits_ = false;
+// Serializes the writes of the settings: a preference is read, changed, then written back.
+const CONFIG_LOCK_ = "config";
+
+type PreferenceKey_ =
+	| "apps"
+	| "showAdfsRoles"
+	| "showSectionTitles"
+	| "copyAwsLogin";
 
 // Strings are matched on one line only, so an unclosed quote while typing stays local.
 const JSON_TOKEN_ =
@@ -66,9 +76,13 @@ function createColorChip_(name: string, hex: string) {
 	return chip;
 }
 
-function setStatus_(text: string, kind: "ok" | "error") {
-	statusElement_.textContent = text;
-	statusElement_.className = kind;
+function setStatus_(
+	text: string,
+	kind: "ok" | "info" | "error",
+	element: HTMLElement = statusElement_,
+) {
+	element.textContent = text;
+	element.className = `status ${kind}`;
 }
 
 async function loadConfig_() {
@@ -98,7 +112,7 @@ function renderEditor_() {
 		sectionTitlesElement_.disabled = true;
 		awsLoginElement_.disabled = true;
 		preferencesNote_.textContent =
-			"Shortcut controls require valid JSON and settings. Save the configuration to apply them.";
+			"Shortcut controls require valid JSON and settings.";
 		return;
 	}
 	const apps = config.apps ?? [];
@@ -113,29 +127,74 @@ function renderEditor_() {
 	awsLoginElement_.disabled = false;
 	awsLoginElement_.checked = config.copyAwsLogin !== false;
 	preferencesNote_.textContent =
-		"Shortcut changes update the JSON. Save the configuration to apply them.";
+		"Once the configuration is saved, preferences are saved as soon as you change them.";
 }
 
 // "apps" sets "disabled" on every app; the other keys are top-level settings.
-function updateShortcutSettings_(
-	key: "apps" | "showAdfsRoles" | "showSectionTitles" | "copyAwsLogin",
+function composePreferenceConfig_(
+	config: Config,
+	key: PreferenceKey_,
 	isChecked: boolean,
-) {
-	try {
-		const config = parseConfig_(textarea_.value);
-		const apps = (config.apps ?? []).map((app) => ({
-			...app,
-			disabled: !isChecked,
-		}));
-		const updated =
-			key === "apps" ? { ...config, apps } : { ...config, [key]: isChecked };
-		textarea_.value = JSON.stringify(updated, null, 2);
-		statusElement_.textContent = "";
-		renderEditor_();
-	} catch (error) {
-		setStatus_(getErrorMessage(error), "error");
-		renderEditor_();
+): Config {
+	if (key !== "apps") {
+		return { ...config, [key]: isChecked };
 	}
+	const apps = (config.apps ?? []).map((app) => ({
+		...app,
+		disabled: !isChecked,
+	}));
+	return { ...config, apps };
+}
+
+// Only the preference goes into the saved settings: the other edits of the editor wait for Save.
+async function savePreference_(key: PreferenceKey_, isChecked: boolean) {
+	try {
+		await navigator.locks.request(CONFIG_LOCK_, async () => {
+			const saved = await getConfig();
+			if (saved === null) {
+				setStatus_(
+					"Not saved yet: click Save to save the configuration.",
+					"info",
+					preferencesStatus_,
+				);
+				return;
+			}
+			const config = composePreferenceConfig_(saved, key, isChecked);
+			await browser.storage.local.set({ config });
+			setStatus_(
+				hasUnsavedEdits_
+					? "Preference saved. Click Save to keep your other edits."
+					: "Preference saved.",
+				"ok",
+				preferencesStatus_,
+			);
+		});
+	} catch (error) {
+		// The editor now holds a change that is not saved.
+		hasUnsavedEdits_ = true;
+		setStatus_(
+			`Could not save preference: ${getErrorMessage(error)}. Click Save to try again.`,
+			"error",
+			preferencesStatus_,
+		);
+	}
+}
+
+function changePreference_(key: PreferenceKey_, isChecked: boolean) {
+	let config: Config;
+	try {
+		config = parseConfig_(textarea_.value);
+	} catch (error) {
+		setStatus_(getErrorMessage(error), "error", preferencesStatus_);
+		renderEditor_();
+		return;
+	}
+	const updated = composePreferenceConfig_(config, key, isChecked);
+	textarea_.value = JSON.stringify(updated, null, 2);
+	statusElement_.textContent = "";
+	preferencesStatus_.textContent = "";
+	renderEditor_();
+	void savePreference_(key, isChecked);
 }
 
 async function loadTheme_() {
@@ -192,7 +251,11 @@ async function saveConfig_() {
 	}
 	const granted = requestOrigins_(getAppOrigins_(config));
 	try {
-		await browser.storage.local.set({ config });
+		await navigator.locks.request(CONFIG_LOCK_, () =>
+			browser.storage.local.set({ config }),
+		);
+		hasUnsavedEdits_ = false;
+		preferencesStatus_.textContent = "";
 		if (await granted) {
 			setStatus_("Saved.", "ok");
 		} else {
@@ -207,21 +270,23 @@ async function saveConfig_() {
 }
 
 textarea_.addEventListener("input", () => {
+	hasUnsavedEdits_ = true;
 	statusElement_.textContent = "";
+	preferencesStatus_.textContent = "";
 	renderEditor_();
 });
 textarea_.addEventListener("scroll", syncScroll_);
 appsElement_.addEventListener("change", () =>
-	updateShortcutSettings_("apps", appsElement_.checked),
+	changePreference_("apps", appsElement_.checked),
 );
 adfsElement_.addEventListener("change", () =>
-	updateShortcutSettings_("showAdfsRoles", adfsElement_.checked),
+	changePreference_("showAdfsRoles", adfsElement_.checked),
 );
 sectionTitlesElement_.addEventListener("change", () =>
-	updateShortcutSettings_("showSectionTitles", sectionTitlesElement_.checked),
+	changePreference_("showSectionTitles", sectionTitlesElement_.checked),
 );
 awsLoginElement_.addEventListener("change", () =>
-	updateShortcutSettings_("copyAwsLogin", awsLoginElement_.checked),
+	changePreference_("copyAwsLogin", awsLoginElement_.checked),
 );
 themeElement_.addEventListener("change", () => {
 	void saveTheme_();

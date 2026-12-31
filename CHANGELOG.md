@@ -16,6 +16,10 @@ rename _Unreleased_ to the version number and date.
 - When no entry contains the text typed in the popup filter, it finds entries
   from the first letters of the parts of their name or group, in order: `mapr`
   finds `machin-prod`.
+- The checkboxes of **Preferences** save their change as soon as they are
+  clicked, without **Save**.
+- The README explains why signing in submits AWS forms instead of opening a
+  single link.
 
 ## [0.10.0] - 2026-12-29
 
