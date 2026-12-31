@@ -12,6 +12,8 @@ const settings = JSON.parse(
 	),
 );
 const itAwsUrl = `https://launcher.myapps.microsoft.com/api/signin/${settings.awsAppId}?tenantId=${settings.tenantId}`;
+// Scripts giving "validateConfig".
+const SETTINGS_SCRIPTS = ["common.js", "validation.js"];
 
 // The part of a tab the fake API works with.
 type Tab = {
@@ -192,11 +194,11 @@ function fakeBrowser({
 }
 
 test("the settings of the fixture are valid", () => {
-	load(["common.js"]).validateConfig(structuredClone(settings));
+	load(SETTINGS_SCRIPTS).validateConfig(structuredClone(settings));
 });
 
 test("ADFS shortcut visibility accepts only a boolean", () => {
-	const { validateConfig, getAdfsRoles } = load(["common.js"]);
+	const { validateConfig, getAdfsRoles } = load(SETTINGS_SCRIPTS);
 	for (const showAdfsRoles of [true, false]) {
 		const config = { ...settings, showAdfsRoles };
 		validateConfig(config);
@@ -208,7 +210,7 @@ test("ADFS shortcut visibility accepts only a boolean", () => {
 });
 
 test("section title visibility accepts only a boolean", () => {
-	const { validateConfig } = load(["common.js"]);
+	const { validateConfig } = load(SETTINGS_SCRIPTS);
 	for (const showSectionTitles of [true, false]) {
 		validateConfig({ ...settings, showSectionTitles });
 	}
@@ -219,7 +221,7 @@ test("section title visibility accepts only a boolean", () => {
 });
 
 test("two entries cannot share a displayName", () => {
-	const { validateConfig } = load(["common.js"]);
+	const { validateConfig } = load(SETTINGS_SCRIPTS);
 	const entry = settings.entries[0];
 
 	assert.throws(
@@ -229,7 +231,7 @@ test("two entries cannot share a displayName", () => {
 });
 
 test("copyAwsLogin accepts only a boolean", () => {
-	const { validateConfig } = load(["common.js"]);
+	const { validateConfig } = load(SETTINGS_SCRIPTS);
 	validateConfig({ ...settings, copyAwsLogin: false });
 
 	assert.throws(() => validateConfig({ ...settings, copyAwsLogin: "false" }), {
@@ -483,7 +485,7 @@ test("the theme follows system changes until a fixed theme is selected", async (
 
 // The messages are the error shown on the settings page: they are part of the behavior.
 test("validateConfig lists every problem at once", () => {
-	const { validateConfig } = load(["common.js"]);
+	const { validateConfig } = load(SETTINGS_SCRIPTS);
 	const config = {
 		...settings,
 		itAwsUrl,
@@ -524,7 +526,7 @@ test("validateConfig lists every problem at once", () => {
 });
 
 test("roleName and adfsRole are only required while their sign-in step is on", () => {
-	const { validateConfig } = load(["common.js"]);
+	const { validateConfig } = load(SETTINGS_SCRIPTS);
 	const { displayName, account, color } = settings.entries[0];
 	const entry = { displayName, account, color };
 	const config = { ...settings, switchRole: false, selectAdfsRole: false };
@@ -808,12 +810,12 @@ test("an unknown entry is reported to the popup", async () => {
 test('settings with "itAwsUrl" are converted on install or update', async () => {
 	const { tenantId, awsAppId, ...rest } = settings;
 	const fake = fakeBrowser({ config: { itAwsUrl, ...rest } });
-	const background = load(["common.js", "background.js"], fake.browser);
+	load(["common.js", "background.js"], fake.browser);
 	await fake.install();
 
 	assert.equal(fake.config().tenantId, tenantId);
 	assert.equal(fake.config().awsAppId, awsAppId);
-	background.validateConfig(fake.config());
+	load(SETTINGS_SCRIPTS).validateConfig(fake.config());
 });
 
 test('an "itAwsUrl" that is not a myapps link is left as is', async () => {
@@ -833,11 +835,11 @@ test('a top-level "defaultRegion" is renamed "region" in place on install or upd
 		]),
 	);
 	const fake = fakeBrowser({ config });
-	const background = load(["common.js", "background.js"], fake.browser);
+	load(["common.js", "background.js"], fake.browser);
 	await fake.install();
 
 	assert.deepEqual(Object.entries(fake.config()), Object.entries(settings));
-	background.validateConfig(fake.config());
+	load(SETTINGS_SCRIPTS).validateConfig(fake.config());
 });
 
 test('an app with "url" opens that page once sign-in lands on its site', async () => {
@@ -995,4 +997,164 @@ test("with an account, the SAML page selects the ADFS role in that account only"
 	await flush();
 
 	assert.deepEqual(clicked, ["222222222222"]);
+});
+
+// Result of a function of aesr.js, copied out of the VM.
+function runAesr(name: string, ...args: unknown[]) {
+	const context = load(["common.js", "options/aesr.js"]);
+	return JSON.parse(JSON.stringify(context[name](...args)));
+}
+
+test("an AWS Extend Switch Roles configuration becomes entries, base accounts giving the ADFS role and group", () => {
+	const text = `
+; comment
+[team-base]
+aws_account_id = 000011112222
+role_name = ADFS-MY_TEAM_DEV
+target_role_name = developer
+target_region = eu-west-3
+
+[profile my-app-dev]
+role_arn = arn:aws:iam::123456789012:role/path/my-app-role
+source_profile = team-base
+color = 00aa00
+
+[my-app-test]
+aws_account_id = 210987654321
+source_profile = team-base
+region=eu-west-1 # trailing comment
+
+[sandbox]
+aws_account_id = 111122223333
+role_name = sandbox-role
+`;
+
+	const result = runAesr("convertAesrConfig", text);
+
+	assert.deepEqual(result.entries, [
+		{
+			group: "team-base",
+			displayName: "my-app-dev",
+			account: "123456789012",
+			roleName: "path/my-app-role",
+			color: "green",
+			region: "eu-west-3",
+			adfsRole: "ADFS-MY_TEAM_DEV",
+		},
+		{
+			group: "team-base",
+			displayName: "my-app-test",
+			account: "210987654321",
+			roleName: "developer",
+			color: "blue",
+			region: "eu-west-1",
+			adfsRole: "ADFS-MY_TEAM_DEV",
+		},
+		{
+			displayName: "sandbox",
+			account: "111122223333",
+			roleName: "sandbox-role",
+			color: "blue",
+			selectAdfsRole: false,
+		},
+	]);
+	assert.deepEqual(result.warnings, [
+		"sandbox: no ADFS role, you will pick it on the AWS sign-in page.",
+	]);
+});
+
+test("the AWS Extend Switch Roles import reports what it leaves out", () => {
+	const profile = "aws_account_id = 123456789012\nrole_name = my-role";
+	const text = `
+[app]
+${profile}
+region = nowhere
+
+[app]
+${profile}
+
+[aliased]
+aws_account_id = my-alias
+role_name = my-role
+
+[no-role]
+aws_account_id = 123456789012
+`;
+
+	const result = runAesr("convertAesrConfig", text);
+
+	assert.deepEqual(
+		result.entries.map((entry: any) => entry.displayName),
+		["app", "app (2)"],
+	);
+	assert.deepEqual(result.warnings, [
+		"app: no ADFS role, you will pick it on the AWS sign-in page.",
+		'app: unknown region "nowhere" left out.',
+		"app: renamed app (2), the name is already used.",
+		"app (2): no ADFS role, you will pick it on the AWS sign-in page.",
+		"aliased: skipped, no 12-digit AWS account ID.",
+		"no-role: skipped, no role name.",
+	]);
+});
+
+test("a file without AWS Extend Switch Roles profile is refused", () => {
+	const { convertAesrConfig } = load(["common.js", "options/aesr.js"]);
+
+	assert.throws(() => convertAesrConfig('{ "entries": [] }'), {
+		message:
+			"No profile to import. Check that you copied the whole AWS Extend Switch Roles configuration.",
+	});
+});
+
+test("AWS Extend Switch Roles colors become the entry color of closest hue", () => {
+	const colors = {
+		ff0000: "red",
+		ff9900: "orange",
+		ffff00: "yellow",
+		"00ff00": "green",
+		"00c79a": "turquoise",
+		"0000ff": "blue",
+		"8000ff": "purple",
+		ffaaee: "pink",
+		"888888": "blue",
+	};
+	const text = Object.keys(colors)
+		.map(
+			(color) =>
+				`[${color}]\naws_account_id=123456789012\nrole_name=r\ncolor=${color}`,
+		)
+		.join("\n");
+
+	const result = runAesr("convertAesrConfig", text);
+
+	assert.deepEqual(
+		Object.fromEntries(
+			result.entries.map((entry: any) => [entry.displayName, entry.color]),
+		),
+		colors,
+	);
+});
+
+test("an import replaces the entries and the sign-in step defaults, and keeps the other settings", () => {
+	const current = {
+		...settings,
+		switchRole: false,
+		selectAdfsRole: false,
+		showAdfsRoles: false,
+	};
+	const ids = {
+		tenantId: "00000000-0000-4000-8000-000000000009",
+		awsAppId: settings.awsAppId,
+	};
+	const entries = [settings.entries[1]];
+
+	const config = runAesr("composeImportedConfig", current, ids, entries);
+
+	assert.deepEqual(config, {
+		...ids,
+		region: settings.region,
+		showAdfsRoles: false,
+		apps: settings.apps,
+		entries,
+	});
 });

@@ -118,4 +118,6 @@ type Platform = {
 	getOpenEntryNames(): Promise<Set<string>>;
 	// Setup step the user must do in this browser, shown on the settings page.
 	readonly setupNote?: string | null;
+	// Set outside Firefox: the settings page then links to its download.
+	readonly suggestsFirefox?: boolean | null;
 };

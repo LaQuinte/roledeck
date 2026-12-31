@@ -4,8 +4,9 @@ description:
   UI and UX rules of the extension — popup, settings page, content injected in
   AWS pages, wording and accessibility.
 applyTo:
-  "extension/**/*.html, extension/popup.ts, extension/options.ts,
-  extension/common.ts, extension/content/**, extension/icons/**"
+  "extension/**/*.html, extension/popup/**, extension/options/**,
+  extension/common.ts, extension/validation.ts, extension/content/**,
+  extension/icons/**"
 ---
 
 # UI/UX Rules

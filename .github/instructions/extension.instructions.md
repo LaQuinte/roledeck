@@ -15,29 +15,32 @@ The browser loads every file of `extension/` and `platforms/` as a classic
 script: no `import`/`export`, no bundler. The scripts of a page share one global
 scope.
 
-| Page                  | Scripts, in load order                                                               |
-| --------------------- | ------------------------------------------------------------------------------------ |
-| Firefox background    | `common.js`, `platform.js`, `background.js` (`platforms/firefox/manifest.json`)      |
-| Chrome service worker | `worker.js`, which runs `importScripts("common.js", "platform.js", "background.js")` |
-| Popup                 | `common.js`, `platform.js`, `popup.js` (`popup.html`)                                |
-| Settings page         | `common.js`, `platform.js`, `options.js` (`options.html`)                            |
-| Content scripts       | One file each, alone in its scope (`extension/manifest.json`)                        |
+| Page                  | Scripts, in load order                                                                                                     |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Firefox background    | `common.js`, `platform.js`, `background/{pending,actions,steps,migration,main}.js` (`platforms/firefox/manifest.json`)     |
+| Chrome service worker | `worker.js`, which runs `importScripts` with the same files                                                                |
+| Popup                 | `common.js`, `platform.js`, `popup/{requests,rows,filter,keyboard,main}.js` (`popup.html`)                                 |
+| Settings page         | `common.js`, `validation.js`, `platform.js`, `options/{aesr,editor,preferences,tabs,link,import,main}.js` (`options.html`) |
+| Content scripts       | One file each, alone in its scope (`extension/manifest.json`)                                                              |
 
-- A script only uses what the scripts loaded before it declare. A new shared
-  file must be added to every page that needs it: manifests, `<script>` tags and
-  `importScripts`.
+- A file holds one concern. `common.ts`, `validation.ts` and `types.d.ts` are
+  shared; the files of `background/`, `popup/` and `options/` belong to that
+  page, and its `main.ts`, loaded last, starts it.
+- A script only uses what the scripts loaded before it declare, except inside
+  functions called after all of them are loaded. A new file must be added to
+  every page that needs it: manifests, `<script>` tags and `importScripts`. The
+  tests read these lists for the background and the popup.
 - `tsc` compiles all extension files of a browser as one program: a top-level
   name must be unique across `extension/` and the platform, content scripts
   included.
-- A top-level declaration used by its own file only ends with `_` (`openEntry_`,
-  `PENDING_TTL_MS_`). Declarations used by other scripts have no suffix and live
-  in `common.ts`, or in `platform.ts` for `platform`.
+- A top-level declaration used by its own file only ends with `_` (`showTab_`,
+  `PENDING_TTL_MS_`). Declarations used by other files have no suffix.
 - No IIFE. Classic scripts have no top-level `await`: declare a named async
   function and call it with `void`.
 - Types used by several scripts go in `types.d.ts`, which only holds
   declarations.
 - No runtime dependency: the settings are validated by hand in `validateConfig`
-  (`common.ts`), not with Zod.
+  (`validation.ts`), not with Zod.
 
 ## Platform Boundary
 
@@ -56,8 +59,8 @@ scripts send it a `Message` (`types.d.ts`) with `browser.runtime.sendMessage`.
 
 - Check each sent message with `satisfies Message`, and type each response:
   `OpenResult`, `SamlStep`, `ConsoleStep` or `SwitchPageStep`.
-- Every message type has a `case` in `handleMessage_` (`background.ts`); oxlint
-  checks that the `switch` is exhaustive.
+- Every message type has a `case` in `handleMessage_` (`background/main.ts`);
+  oxlint checks that the `switch` is exhaustive.
 - Errors lose their class between scripts. `respond_` turns them into
   `{ error: message }`, which the popup shows: write these messages for the
   user.
@@ -83,10 +86,10 @@ version.
 - **Add a key** in two steps. Expand: release the version that accepts and uses
   the key. Contract: add the key to shared settings files only once users have
   updated, because older versions refuse it on **Save**.
-- **Rename or remove a key**: convert the stored settings in `migrateConfig_`
-  (`runtime.onInstalled`), as done for `itAwsUrl`, and keep the conversion as
-  long as older settings may exist. A renamed key in shared settings files
-  follows the rule for an added key.
+- **Rename or remove a key**: convert the stored settings in `migrateConfig`
+  (`background/migration.ts`, on `runtime.onInstalled`), as done for `itAwsUrl`,
+  and keep the conversion as long as older settings may exist. A renamed key in
+  shared settings files follows the rule for an added key.
 - **Tighten a validation rule**: stored settings keep working until they are
   saved again, then the user must fix them. State it in the change description.
 
@@ -113,9 +116,9 @@ version.
 ## Change Checklists
 
 - **New settings key**: `types.d.ts`; the `*_KEYS_` list and the `validate*`
-  function of `common.ts`; the field list of `options.html`; the Reference table
-  of the README; a `validateConfig` test; shared settings files as described in
-  _Settings Compatibility_.
+  function of `validation.ts`; the field list of `options.html`; the Reference
+  table of the README; a `validateConfig` test; shared settings files as
+  described in _Settings Compatibility_.
 - **New message**: `Message` and its response type in `types.d.ts`; its `case`
   in `handleMessage_`; the sender; a test sending it with `fake.send`.
 - **New service shortcut**: `Service` in `types.d.ts`; `SERVICES` in

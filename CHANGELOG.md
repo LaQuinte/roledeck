@@ -10,6 +10,13 @@ rename _Unreleased_ to the version number and date.
 
 - `release/firefox/`, holding the last `.xpi` signed by Mozilla: Firefox
   installs the extension from the repository, without building it.
+- Tabs on the settings page: **JSON**, **Setup**, where the myapps link of the
+  AWS tile fills `tenantId` and `awsAppId`, and **Import**, for an _AWS Extend
+  Switch Roles_ configuration.
+- The browser warns before closing the settings page with unsaved changes.
+- Link to the GitHub repository at the top of the settings page and, in Chrome,
+  to the Firefox download page.
+- A [TODO.md](TODO.md) item on ADFS roles sharing a name across accounts.
 
 ### Changed
 
@@ -22,8 +29,10 @@ rename _Unreleased_ to the version number and date.
   single link.
 - The version computation of the release script is in its own file,
   `scripts/version.mts`.
-- The source of the background and the popup is split into one folder each, one
-  file per concern.
+- The source of the background, the popup and the settings page is split into
+  one folder each, one file per concern.
+- **Save** and its messages moved to the top of the settings page, where they
+  stay whatever the tab.
 
 ## [0.10.0] - 2026-12-29
 

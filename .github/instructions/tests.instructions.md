@@ -20,15 +20,16 @@ applyTo: "test/**"
 ## Testing the Extension
 
 - Tests run against the built scripts: `pnpm test` assembles first. `load()`
-  runs the files of `build/<target>/` in one VM context, in the order of the
-  manifest, as the browser does.
+  runs files of `build/<target>/` in one VM context, as the browser does.
+  `background.js` and `popup.js` stand for all the scripts of the background and
+  of the popup, read from the manifest, `worker.js` or `popup.html`.
 - `fakeBrowser()` implements the part of the WebExtension API the code uses, and
   records the tab and window calls in `calls`. Extend it when the code uses a
   new API.
 - Drive the background through its public API, the message protocol:
   `fake.send(message, tabId)`, `fake.loaded(tabId, url)`, `fake.install()`. Call
-  functions directly only for the shared functions of `common.js`
-  (`validateConfig`, `getAdfsRoles`).
+  functions directly only for pure functions: those of `common.js`
+  (`getAdfsRoles`), `validation.js` (`validateConfig`) and `options/aesr.js`.
 - Objects created in the VM fail `deepEqual` on their prototype: copy them
   (`{ ...object }`, `[...array]`) before comparing.
 - Listeners that start work with `void` are awaited with `flush()`; never wait

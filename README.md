@@ -201,6 +201,21 @@ installed because it has not been verified"_: use Option A instead.
 Copy the whole content of the settings file shared by your team, paste it in
 **Settings** in place of the existing text, and click **Save**.
 
+### Import from AWS Extend Switch Roles
+
+1. On myapps, on the AWS tile, click **…** > **Copy link**.
+2. In Roledeck **Settings**, open the **Setup** tab and paste the link. Skip
+   steps 1–2 if your settings already have it.
+3. In the AWS Extend Switch Roles extension, click **Configure** and copy the
+   whole configuration.
+4. Open the **Import** tab and paste the configuration, or load it from a file.
+5. Click **Import into editor**, read the warnings, check the JSON, then click
+   **Save**.
+
+The import replaces `entries`, and removes the top-level `switchRole` and
+`selectAdfsRole`. The other settings are kept. See
+[Imported profiles](#imported-profiles) for what each profile becomes.
+
 ### Get the tenant and app IDs
 
 On [myapps.microsoft.com](https://myapps.microsoft.com), on a tile, click
@@ -210,6 +225,9 @@ On [myapps.microsoft.com](https://myapps.microsoft.com), on a tile, click
 - `<TENANT_ID>` is the same for every tile: paste it as `tenantId`.
 - `<APP_ID>` identifies the tile: paste the one of the AWS tile as `awsAppId`,
   the others as `appId` in `apps`.
+
+For the AWS tile, pasting the whole link in the **Setup** tab of **Settings**
+fills both `tenantId` and `awsAppId`.
 
 ### Add a shortcut to another myapps tile
 
@@ -417,6 +435,26 @@ manual actions.
 
 **Save** rejects unknown keys and lists every error at once.
 
+### Imported profiles
+
+The [import](#import-from-aws-extend-switch-roles) turns each profile of an AWS
+Extend Switch Roles configuration into an entry, except the base accounts: the
+profiles named by a `source_profile`, without one of their own.
+
+| Entry field      | Taken from                                                                                     |
+| ---------------- | ---------------------------------------------------------------------------------------------- |
+| `displayName`    | Profile name, numbered when already used                                                       |
+| `account`        | `role_arn` or `aws_account_id`                                                                 |
+| `roleName`       | `role_arn` or `role_name`, else the `target_role_name` of the base account                     |
+| `group`          | `source_profile`                                                                               |
+| `adfsRole`       | `role_name` or `role_arn` of the base account                                                  |
+| `selectAdfsRole` | `false` without `adfsRole`                                                                     |
+| `region`         | `region`, else the `target_region` of the base account                                         |
+| `color`          | Color of closest hue to the hexadecimal `color`, `blue` for grays or without a six-digit value |
+
+A profile without a 12-digit account ID (e.g. an account alias) or without role
+name is skipped, and `image` is ignored.
+
 Settings saved by older versions with a single `itAwsUrl` are converted to
 `tenantId` and `awsAppId`, and a top-level `defaultRegion` is renamed `region`,
 when the extension is updated or reloaded.
@@ -500,4 +538,4 @@ Key points:
   each site on **Save**; only those sites are granted.
 - **Settings stay local.** The configuration is stored in the browser
   (`storage.local`) and validated on save
-  ([extension/common.ts](extension/common.ts)).
+  ([extension/validation.ts](extension/validation.ts)).

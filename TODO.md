@@ -15,6 +15,11 @@ since older versions refuse unknown keys: see _Settings Compatibility_ in
 - [ ] **Make failures visible.** A missing ADFS role or _Switch Role_ button is
       only logged in the browser console, and giving up after 3 attempts is
       silent. Show a banner in the page saying what to do by hand.
+- [ ] **Same ADFS role name in several accounts** (optional, may never be done).
+      An entry only holds the name of its ADFS role: with _Switch Role_, the
+      extension picks the first role of that name on the AWS SAML page, possibly
+      in the wrong account. An optional `adfsAccount` entry key would pick the
+      right one, and the popup ADFS role buttons would have to tell them apart.
 
 ## Daily use
 
@@ -26,8 +31,9 @@ since older versions refuse unknown keys: see _Settings Compatibility_ in
 
 ## Settings and maintenance
 
-- [ ] **Edit settings without JSON:** a form, or at least import and export of a
-      settings file.
+- [ ] **Edit settings without JSON:** forms on the settings page to add, change
+      or remove apps and AWS entries, next to the AWS tile link, or at least
+      import and export of a settings file.
 - [ ] **Clean up Firefox containers:** renaming or removing an entry leaves its
       old container.
 - [ ] **Continuous integration:** run `pnpm lint`, `pnpm test` and

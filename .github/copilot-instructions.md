@@ -13,10 +13,12 @@ the _Switch Role_ page in a tab it opened itself. The user documentation is the
   without `import`/`export`, sharing one global scope per page. See
   [extension.instructions.md](./instructions/extension.instructions.md).
   - `common.ts` — Shared by the background, the popup and the settings page:
-    settings validation, URLs, ID and DOM helpers.
-  - `background.ts` — Message handler and sign-in flow; one `Pending` per tab in
+    settings access, theme, URLs, ID and DOM helpers.
+  - `validation.ts` — Rules of the settings.
+  - `background/` — Message handler and sign-in flow; one `Pending` per tab in
     `storage.session`.
-  - `popup.ts`, `options.ts` — Toolbar popup and settings page.
+  - `popup/`, `options/` — Toolbar popup and settings page, with `popup.html`
+    and `options.html` at the root of `extension/`.
   - `content/*.ts` — Content scripts of the SAML, console and Switch Role pages.
   - `types.d.ts` — Shared types: settings, `Pending`, message protocol,
     `Platform`.

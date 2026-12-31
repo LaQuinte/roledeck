@@ -1,6 +1,7 @@
 // Chrome has no containers: all tabs share their cookies, and AWS multi-session support is what keeps entries
 // signed in side by side. Each tab opened for an entry is recorded in session storage.
 const platform: Platform = {
+	suggestsFirefox: true,
 	setupNote:
 		"To keep several entries signed in, turn on multi-session in the AWS console: account menu > Turn on multi-session.",
 
