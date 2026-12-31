@@ -96,7 +96,7 @@ function parseMyAppsLink(link: string) {
 
 const REGION = /^[a-z]{2}(-[a-z]+)+-\d+$/;
 
-// Shortcuts shown on each entry row; "page" and "hash" surround the region in the console URL.
+// Shortcuts an entry row can show; "page" and "hash" surround the region in the console URL.
 const SERVICES: Readonly<
 	Record<Service, { label: string; page: string; hash: string }>
 > = {
@@ -108,10 +108,40 @@ const SERVICES: Readonly<
 		page: "secretsmanager/listsecrets",
 		hash: "",
 	},
+	cognito: { label: "Cognito", page: "cognito/v2/idp/user-pools", hash: "" },
+	sqs: { label: "SQS", page: "sqs/v3/home", hash: "#/queues" },
+	cloudformation: {
+		label: "CloudFormation",
+		page: "cloudformation/home",
+		hash: "#/stacks",
+	},
+	rds: { label: "Aurora and RDS", page: "rds/home", hash: "#databases:" },
+	apigateway: { label: "API Gateway", page: "apigateway/main/apis", hash: "" },
+	route53: { label: "Route 53", page: "route53/v2/hostedzones", hash: "" },
+	cloudfront: {
+		label: "CloudFront",
+		page: "cloudfront/v4/home",
+		hash: "#/distributions",
+	},
+	stepfunctions: {
+		label: "Step Functions",
+		page: "states/home",
+		hash: "#/statemachines",
+	},
+	ec2: { label: "EC2", page: "ec2/home", hash: "#Instances:" },
 };
 
-// Object.keys only returns strings: the keys of SERVICES are exactly the Service values.
-const SERVICE_NAMES = Object.keys(SERVICES) as Service[];
+const DEFAULT_SERVICES_: readonly Service[] = [
+	"lambda",
+	"dynamodb",
+	"s3",
+	"secretsmanager",
+];
+
+// Shortcuts shown on each entry row, in order.
+function getServices(config: Pick<Config, "services">) {
+	return config.services ?? DEFAULT_SERVICES_;
+}
 
 // With multi-session support, the console host of "tabUrl" starts with a session prefix, which is kept.
 function composeServiceUrl(

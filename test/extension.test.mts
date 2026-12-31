@@ -239,6 +239,29 @@ test("copyAwsLogin accepts only a boolean", () => {
 	});
 });
 
+test("services accepts at most five distinct known services", () => {
+	const { validateConfig } = load(SETTINGS_SCRIPTS);
+	const five = ["ec2", "sqs", "rds", "route53", "cognito"];
+	validateConfig({ ...settings, services: five });
+	validateConfig({ ...settings, services: [] });
+
+	assert.throws(() => validateConfig({ ...settings, services: "ec2" }), {
+		message: '"services" must be an array',
+	});
+	assert.throws(
+		() => validateConfig({ ...settings, services: [...five, "s3"] }),
+		{ message: '"services" must list at most 5 services' },
+	);
+	assert.throws(
+		() => validateConfig({ ...settings, services: ["ec2", "ec2"] }),
+		{ message: "services[1] is already listed" },
+	);
+	assert.throws(
+		() => validateConfig({ ...settings, services: ["toString"] }),
+		/^Error: services\[0\] must be one of lambda, /,
+	);
+});
+
 // The part of a DOM element popup.js works with.
 class FakeElement {
 	children: FakeElement[] = [];
@@ -355,6 +378,22 @@ test("an ADFS role button leaves the clipboard untouched when copyAwsLogin is fa
 			{ type: "openAdfsRole", adfsRole: settings.entries[0].adfsRole },
 		]);
 	}
+});
+
+test("every entry shows the chosen services, opened by the keys in that order", async () => {
+	const popup = await loadPopup({ ...settings, services: ["ec2", "sqs"] });
+
+	await popup.press({ key: "™", code: "Digit2", altKey: true });
+
+	for (const row of popup.elements.entries!.children) {
+		assert.deepEqual(
+			row.children.slice(1).map((button) => button.title.split(" @ ")[0]),
+			["EC2", "SQS"],
+		);
+	}
+	assert.deepEqual(popup.sent, [
+		{ type: "open", index: 0, newTab: false, service: "sqs" },
+	]);
 });
 
 test("the popup hides ADFS shortcuts without hiding entries or apps", async () => {

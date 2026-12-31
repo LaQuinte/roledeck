@@ -9,9 +9,11 @@ const CONFIG_KEYS_ = [
 	"showAdfsRoles",
 	"showSectionTitles",
 	"copyAwsLogin",
+	"services",
 	"apps",
 	"entries",
 ];
+const MAX_SERVICES_ = 5;
 const APP_KEYS_ = ["name", "appId", "url", "color", "disabled"];
 const ENTRY_KEYS_ = [
 	"group",
@@ -154,6 +156,28 @@ function validateUniqueNames_(entries: unknown) {
 	});
 }
 
+function validateServices_(services: unknown) {
+	if (!Array.isArray(services)) {
+		return ['"services" must be an array'];
+	}
+	const items: readonly unknown[] = services;
+	const errors = items.flatMap((service, index) => {
+		if (typeof service !== "string" || !Object.hasOwn(SERVICES, service)) {
+			return [
+				`services[${index}] must be one of ${Object.keys(SERVICES).join(", ")}`,
+			];
+		}
+		if (items.indexOf(service) !== index) {
+			return [`services[${index}] is already listed`];
+		}
+		return [];
+	});
+	if (items.length > MAX_SERVICES_) {
+		errors.push(`"services" must list at most ${MAX_SERVICES_} services`);
+	}
+	return errors;
+}
+
 // Throws one error listing every problem found, one per line.
 function validateConfig(config: unknown): asserts config is Config {
 	if (!isObject(config)) {
@@ -173,6 +197,9 @@ function validateConfig(config: unknown): asserts config is Config {
 		if (config[key] !== undefined && typeof config[key] !== "boolean") {
 			errors.push(`"${key}" must be true or false`);
 		}
+	}
+	if (config.services !== undefined) {
+		errors.push(...validateServices_(config.services));
 	}
 	if (config.apps !== undefined) {
 		errors.push(...validateList_(config.apps, "apps", validateApp_));

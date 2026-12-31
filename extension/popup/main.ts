@@ -67,7 +67,7 @@ async function renderPopup_() {
 	}
 	if (hasEntries) {
 		renderEntries(config, openNames);
-		showHints(keyLabels);
+		showHints(keyLabels, getServices(config).length);
 		// The user may have typed before the entries were loaded.
 		applyFilter();
 	}

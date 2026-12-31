@@ -419,7 +419,7 @@
 				font-size: 12px;
 				font-weight: 400;
 			}
-			.colors {
+			.values {
 				display: flex;
 				flex-wrap: wrap;
 				gap: 4px 10px;
@@ -657,6 +657,13 @@
 							<code>false</code> leaves the clipboard untouched when clicking an
 							ADFS role. Default <code>true</code>.
 						</dd>
+						<dt><code>services</code><span class="optional">optional</span></dt>
+						<dd>
+							Service icons of every entry, 5 at most, in this order. Default
+							<code>["lambda", "dynamodb", "s3", "secretsmanager"]</code>,
+							<code>[]</code> hides them. Values:
+							<div class="values" id="services"></div>
+						</dd>
 						<dt><code>apps</code><span class="optional">optional</span></dt>
 						<dd>
 							Other myapps tiles shown as popup shortcuts, opened in a new tab:
@@ -713,7 +720,7 @@
 						<dd>
 							Color in the popup and of the Firefox container, also sent to AWS
 							as the color of the switched role.
-							<div class="colors" id="colors"></div>
+							<div class="values" id="colors"></div>
 						</dd>
 						<dt><code>region</code><span class="optional">optional</span></dt>
 						<dd>Console region opened once signed in, e.g. eu-west-3.</dd>

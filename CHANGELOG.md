@@ -10,6 +10,10 @@ rename _Unreleased_ to the version number and date.
 
 - `release/firefox/`, holding the last `.xpi` signed by Mozilla: Firefox
   installs the extension from the repository, without building it.
+- `services` setting: the service icons of the popup entries, up to 5 among 13,
+  adding Cognito, SQS, CloudFormation, Aurora and RDS, API Gateway, Route 53,
+  CloudFront, Step Functions and EC2. Older versions refuse the key: add it to
+  shared settings files once everyone has updated.
 - Tabs on the settings page: **JSON**, **Setup**, where the myapps link of the
   AWS tile fills `tenantId` and `awsAppId`, and **Import**, for an _AWS Extend
   Switch Roles_ configuration.

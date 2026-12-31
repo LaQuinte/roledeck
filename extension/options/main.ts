@@ -71,6 +71,13 @@ function createColorChip_(name: string, hex: string) {
 getElement("colors", HTMLElement).append(
 	...Object.entries(COLORS).map(([name, hex]) => createColorChip_(name, hex)),
 );
+getElement("services", HTMLElement).append(
+	...Object.keys(SERVICES).map((name) => {
+		const value = document.createElement("code");
+		value.textContent = name;
+		return value;
+	}),
+);
 
 if (platform.setupNote) {
 	const note = getElement("setup-note", HTMLElement);

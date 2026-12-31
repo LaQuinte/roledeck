@@ -9,7 +9,20 @@ type Color =
 	| "pink"
 	| "purple";
 
-type Service = "lambda" | "dynamodb" | "s3" | "secretsmanager";
+type Service =
+	| "lambda"
+	| "dynamodb"
+	| "s3"
+	| "secretsmanager"
+	| "cognito"
+	| "sqs"
+	| "cloudformation"
+	| "rds"
+	| "apigateway"
+	| "route53"
+	| "cloudfront"
+	| "stepfunctions"
+	| "ec2";
 type Theme = "system" | "light" | "dark";
 
 type App = {
@@ -47,6 +60,8 @@ type Config = InheritedSettings & {
 	readonly showSectionTitles?: boolean | null;
 	// Copy "aws login" when an ADFS role button is clicked, on unless set to false.
 	readonly copyAwsLogin?: boolean | null;
+	// Shortcuts of every entry, in display order.
+	readonly services?: readonly Service[] | null;
 	readonly apps?: readonly App[] | null;
 	readonly entries: readonly Entry[];
 };

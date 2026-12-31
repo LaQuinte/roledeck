@@ -103,10 +103,14 @@ async function getKeyLabels(): Promise<KeyLabels> {
 		: { newTab: "Ctrl ↵", servicePrefix: "Alt+" };
 }
 
-function showHints({ newTab, servicePrefix }: KeyLabels) {
+function showHints({ newTab, servicePrefix }: KeyLabels, serviceCount: number) {
 	getElement("new-tab-keys", HTMLElement).textContent = newTab;
+	getElement("service-hint", HTMLElement).hidden = serviceCount === 0;
+	const range = serviceCount > 1 ? `1–${serviceCount}` : "1";
 	getElement("service-keys", HTMLElement).textContent =
-		`${servicePrefix}1–${SERVICE_NAMES.length}`;
+		`${servicePrefix}${range}`;
+	getElement("service-label", HTMLElement).textContent =
+		serviceCount > 1 ? "Services" : "Service";
 	hintsElement_.hidden = false;
 }
 

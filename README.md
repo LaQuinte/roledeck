@@ -310,11 +310,12 @@ side, **Ctrl+click** it (**Cmd+click** or middle click also work). The new tab
 goes through the full sign-in. Do the same when the shown tab says the session
 has expired: AWS limits switched-role sessions to one hour.
 
-### Open Lambda, DynamoDB, S3 or Secrets Manager directly
+### Open an AWS service directly
 
 Point at an entry of the popup, or select it with the arrow keys, to show its
-Lambda, DynamoDB, S3 and Secrets Manager icons. Each one opens that service in
-the entry region:
+service icons: Lambda, DynamoDB, S3 and Secrets Manager, unless you
+[choose others](#choose-the-service-icons). Each one opens that service in the
+entry region:
 
 - If the entry has a console tab, the most recently used one is shown and sent
   to the service: its current page is replaced.
@@ -323,6 +324,18 @@ the entry region:
 **Ctrl+click** (**Cmd+click** or middle click) an icon to sign in a new tab
 instead, e.g. when the session has expired. The entry region is shown when
 hovering its name.
+
+### Choose the service icons
+
+Open **Settings**, add `services` to the JSON with up to 5 of the
+[service names](#reference-configuration), in the order you want them, and click
+**Save**:
+
+```json
+"services": ["lambda", "sqs", "stepfunctions", "rds", "ec2"]
+```
+
+Every entry shows the same icons.
 
 ### Open a console from the keyboard
 
@@ -337,7 +350,7 @@ hovering its name.
 | **↓** / **↑**                      | Highlight the next or previous entry, ADFS role or app |
 | **Enter**                          | Open the highlighted entry, or show its tab            |
 | **Ctrl+Enter** (**Cmd+Enter**)     | Open it in a new tab                                   |
-| **Alt+1** to **4** (**Option+1**…) | Open its Lambda, DynamoDB, S3 or Secrets Manager       |
+| **Alt+1** to **5** (**Option+1**…) | Open its 1st to 5th service                            |
 | **Tab**                            | Reach the service icons                                |
 
 To change the shortcut opening the popup, in Firefox open `about:addons`, click
@@ -420,6 +433,7 @@ manual actions.
 | `showAdfsRoles`                          | no                                 | `false` hides all ADFS role shortcut buttons without changing sign-in. Defaults to `true`.                                                                                                                                                                                                             |
 | `showSectionTitles`                      | no                                 | `false` hides the ADFS and Apps titles in the popup, and shows the full name of the ADFS roles. Defaults to `true`.                                                                                                                                                                                    |
 | `copyAwsLogin`                           | no                                 | `false` leaves the clipboard untouched when an ADFS role button is clicked, instead of copying `aws login`. Defaults to `true`.                                                                                                                                                                        |
+| `services`                               | no                                 | Service icons of every entry, up to 5, in display order: `lambda`, `dynamodb`, `s3`, `secretsmanager`, `cognito`, `sqs`, `cloudformation`, `rds` (Aurora and RDS), `apigateway`, `route53`, `cloudfront`, `stepfunctions`, `ec2`. `[]` hides them. Defaults to the first four.                         |
 | `apps`                                   | no                                 | Other myapps tiles shown as popup shortcuts. Each item has a `name` (popup label), an `appId`, and optionally a `url` (page opened once signed in, see [Open a specific page of an app](#open-a-specific-page-of-an-app)), a `color` (dot before the name, same values as for entries) and `disabled`. |
 | `entries`                                | yes                                | AWS consoles, one popup button each (and one container in Firefox). Fields below.                                                                                                                                                                                                                      |
 | `group`                                  | no                                 | Popup heading the entry is listed under, e.g. `Prod`. Entries without group are listed first.                                                                                                                                                                                                          |

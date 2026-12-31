@@ -98,7 +98,7 @@ function createEntryRow_(
 
 	const element = document.createElement("li");
 	element.className = "row";
-	const shortcuts = SERVICE_NAMES.map((service) =>
+	const shortcuts = getServices(config).map((service) =>
 		createShortcutButton_(index, entry, service),
 	);
 	element.append(button, ...shortcuts);
