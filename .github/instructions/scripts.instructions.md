@@ -10,7 +10,8 @@ applyTo: "scripts/**"
 
 `scripts/` holds the Node scripts run by the `package.json` scripts on the
 developer host: `assemble.mts` compiles and merges each browser into `build/`,
-`release.mts` releases a version.
+`release.mts` releases a version, with the version numbers computed by
+`version.mts`.
 
 ## Runtime
 

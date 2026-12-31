@@ -20,6 +20,8 @@ rename _Unreleased_ to the version number and date.
   clicked, without **Save**.
 - The README explains why signing in submits AWS forms instead of opening a
   single link.
+- The version computation of the release script is in its own file,
+  `scripts/version.mts`.
 
 ## [0.10.0] - 2026-12-29
 

@@ -5,7 +5,7 @@ import {
 	getNextVersion,
 	InvalidVersionError,
 	VersionNotGreaterError,
-} from "../scripts/release.mts";
+} from "../scripts/version.mts";
 
 test("a release keyword bumps that part of the version and resets the following ones", () => {
 	assert.equal(getNextVersion("0.3.1", "patch"), "0.3.2");
