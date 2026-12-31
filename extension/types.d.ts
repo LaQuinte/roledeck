@@ -22,7 +22,17 @@ type Service =
 	| "route53"
 	| "cloudfront"
 	| "stepfunctions"
-	| "ec2";
+	| "ec2"
+	| "ssm"
+	| "cloudwatch"
+	| "iam"
+	| "sns"
+	| "eventbridge"
+	| "ecs"
+	| "ecr"
+	| "eks"
+	| "kms"
+	| "vpc";
 type Theme = "system" | "light" | "dark";
 
 type App = {

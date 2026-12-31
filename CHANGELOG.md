@@ -10,6 +10,13 @@ rename _Unreleased_ to the version number and date.
 
 - `release/firefox/`, holding the last `.xpi` signed by Mozilla: Firefox
   installs the extension from the repository, without building it.
+- More service icons to choose in `services`: SSM Parameter Store, CloudWatch
+  Logs, IAM, SNS, EventBridge, ECS, ECR, EKS, KMS and VPC. Older versions refuse
+  their names: add them to shared settings files once everyone has updated.
+- The settings page shows the icon of each service next to its name, under
+  **Fields**.
+- **→** and **←** in the popup choose a service of the highlighted entry, named
+  at the bottom of the popup.
 - `services` setting: the service icons of the popup entries, up to 5 among 13,
   adding Cognito, SQS, CloudFormation, Aurora and RDS, API Gateway, Route 53,
   CloudFront, Step Functions and EC2. Older versions refuse the key: add it to
@@ -24,6 +31,8 @@ rename _Unreleased_ to the version number and date.
 
 ### Changed
 
+- Without `services` in the settings, the popup entries show S3, EC2 and Lambda,
+  instead of Lambda, DynamoDB, S3 and Secrets Manager.
 - When no entry contains the text typed in the popup filter, it finds entries
   from the first letters of the parts of their name or group, in order: `mapr`
   finds `machin-prod`.

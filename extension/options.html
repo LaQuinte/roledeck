@@ -4,6 +4,7 @@
 		<meta charset="utf-8" />
 		<title>Roledeck - Settings</title>
 		<link rel="icon" href="icons/icon.svg" />
+		<link rel="stylesheet" href="icons/icons.css" />
 		<style>
 			:root {
 				color-scheme: light;
@@ -425,6 +426,11 @@
 				gap: 4px 10px;
 				margin-top: 4px;
 			}
+			.service {
+				display: inline-flex;
+				align-items: center;
+				gap: 4px;
+			}
 			.chip {
 				display: inline-flex;
 				align-items: center;
@@ -660,8 +666,8 @@
 						<dt><code>services</code><span class="optional">optional</span></dt>
 						<dd>
 							Service icons of every entry, 5 at most, in this order. Default
-							<code>["lambda", "dynamodb", "s3", "secretsmanager"]</code>,
-							<code>[]</code> hides them. Values:
+							<code>["s3", "ec2", "lambda"]</code>, <code>[]</code> hides them.
+							Values:
 							<div class="values" id="services"></div>
 						</dd>
 						<dt><code>apps</code><span class="optional">optional</span></dt>

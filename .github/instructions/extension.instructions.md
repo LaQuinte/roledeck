@@ -122,7 +122,7 @@ version.
 - **New message**: `Message` and its response type in `types.d.ts`; its `case`
   in `handleMessage_`; the sender; a test sending it with `fake.send`.
 - **New service shortcut**: `Service` in `types.d.ts`; `SERVICES` in
-  `common.ts`; the icon in `extension/icons/` and its CSS class in `popup.html`;
+  `common.ts`; the icon in `extension/icons/` and its CSS class in `icons.css`;
   the README.
 - **New content script**: `content_scripts` in `extension/manifest.json`, with
   the matching host permission (see _Permissions_). It runs alone: it cannot use

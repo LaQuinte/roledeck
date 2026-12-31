@@ -2,6 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
+		<link rel="stylesheet" href="icons/icons.css" />
 		<style>
 			:root {
 				color-scheme: light;
@@ -219,51 +220,6 @@
 			.row.active .shortcut {
 				opacity: 1;
 			}
-			.icon {
-				width: 14px;
-				height: 14px;
-				background: currentColor;
-				mask: center / contain no-repeat;
-			}
-			.icon-lambda {
-				mask-image: url(icons/lambda.svg);
-			}
-			.icon-dynamodb {
-				mask-image: url(icons/dynamodb.svg);
-			}
-			.icon-s3 {
-				mask-image: url(icons/s3.svg);
-			}
-			.icon-secretsmanager {
-				mask-image: url(icons/secretsmanager.svg);
-			}
-			.icon-cognito {
-				mask-image: url(icons/cognito.svg);
-			}
-			.icon-sqs {
-				mask-image: url(icons/sqs.svg);
-			}
-			.icon-cloudformation {
-				mask-image: url(icons/cloudformation.svg);
-			}
-			.icon-rds {
-				mask-image: url(icons/rds.svg);
-			}
-			.icon-apigateway {
-				mask-image: url(icons/apigateway.svg);
-			}
-			.icon-route53 {
-				mask-image: url(icons/route53.svg);
-			}
-			.icon-cloudfront {
-				mask-image: url(icons/cloudfront.svg);
-			}
-			.icon-stepfunctions {
-				mask-image: url(icons/stepfunctions.svg);
-			}
-			.icon-ec2 {
-				mask-image: url(icons/ec2.svg);
-			}
 			.line {
 				display: flex;
 				gap: 4px;
@@ -310,7 +266,9 @@
 			#hints {
 				bottom: 0;
 				display: flex;
+				flex-wrap: wrap;
 				justify-content: space-between;
+				gap: 2px 8px;
 				padding: 6px 12px;
 				border-top: 1px solid var(--border);
 			}
@@ -379,10 +337,11 @@
 			</section>
 		</main>
 		<div id="hints" hidden>
-			<small><kbd>↵</kbd> Open</small>
+			<small><kbd>↵</kbd> <span id="open-label">Open</span></small>
 			<small><kbd id="new-tab-keys"></kbd> New tab</small>
 			<small id="service-hint"
-				><kbd id="service-keys"></kbd> <span id="service-label"></span
+				><kbd>←→</kbd> <kbd id="service-keys"></kbd>
+				<span id="service-label"></span
 			></small>
 		</div>
 		<script src="common.js"></script>

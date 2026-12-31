@@ -273,6 +273,14 @@ class FakeElement {
 	textContent = "";
 	className = "";
 	title = "";
+	selectionStart = 0;
+	// Last element the popup gave the focus to.
+	static focused: FakeElement | null = null;
+	focus() {
+		FakeElement.focused?.listeners.blur?.({});
+		FakeElement.focused = this;
+		this.listeners.focus?.({});
+	}
 	append(...children: FakeElement[]) {
 		this.children.push(...children);
 	}
@@ -294,6 +302,7 @@ async function loadPopup(config: object) {
 	const copied: string[] = [];
 	const sent: object[] = [];
 	const page = new FakeElement();
+	FakeElement.focused = null;
 	const browser = {
 		storage: {
 			local: {
@@ -396,6 +405,32 @@ test("every entry shows the chosen services, opened by the keys in that order", 
 	]);
 });
 
+test("← and → choose a service of the highlighted entry, once the caret is at the end of the filter", async () => {
+	const popup = await loadPopup({ ...settings, services: ["s3", "ec2"] });
+	const filter = popup.elements.filter!;
+	const hint = () => popup.elements["open-label"]!.textContent;
+	filter.value = "app";
+
+	filter.selectionStart = 1;
+	await popup.press({ key: "ArrowRight", target: filter });
+	assert.equal(FakeElement.focused, null);
+
+	filter.selectionStart = 3;
+	await popup.press({ key: "ArrowRight", target: filter });
+	await popup.press({ key: "ArrowRight", target: FakeElement.focused });
+	assert.equal(hint(), "Open EC2");
+	await popup.press({ key: "Enter", target: FakeElement.focused });
+	await popup.press({ key: "ArrowLeft", target: FakeElement.focused });
+	assert.equal(hint(), "Open S3");
+	await popup.press({ key: "ArrowLeft", target: FakeElement.focused });
+
+	assert.equal(FakeElement.focused, filter);
+	assert.equal(hint(), "Open");
+	assert.deepEqual(popup.sent, [
+		{ type: "open", index: 0, newTab: false, service: "ec2" },
+	]);
+});
+
 test("the popup hides ADFS shortcuts without hiding entries or apps", async () => {
 	for (const showAdfsRoles of [undefined, true, false]) {
 		for (const showSectionTitles of [undefined, true, false]) {
@@ -444,7 +479,7 @@ test("the popup keys act on the first entry matching every word of the filter", 
 	assert.deepEqual(popup.sent, [
 		open,
 		{ ...open, newTab: true },
-		{ ...open, service: "dynamodb" },
+		{ ...open, service: "ec2" },
 	]);
 });
 

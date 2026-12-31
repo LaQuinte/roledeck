@@ -52,6 +52,12 @@ function createShortcutButton_(index: number, entry: Entry, service: Service) {
 	button.title = `${SERVICES[service].label} @ ${entry.displayName}`;
 	button.setAttribute("aria-label", button.title);
 	button.append(icon);
+	button.addEventListener("focus", () => {
+		updateOpenHint(SERVICES[service].label);
+	});
+	button.addEventListener("blur", () => {
+		updateOpenHint(null);
+	});
 	addOpenListeners_(button, (newTab) => requestEntry(index, newTab, service));
 	return button;
 }

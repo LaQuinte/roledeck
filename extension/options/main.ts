@@ -68,15 +68,24 @@ function createColorChip_(name: string, hex: string) {
 	return chip;
 }
 
+// Name to write in "services", with the icon the popup shows for it.
+function createServiceValue_(name: string) {
+	const icon = document.createElement("span");
+	icon.className = `icon icon-${name}`;
+	icon.setAttribute("aria-hidden", "true");
+	const code = document.createElement("code");
+	code.textContent = name;
+	const value = document.createElement("span");
+	value.className = "service";
+	value.append(icon, code);
+	return value;
+}
+
 getElement("colors", HTMLElement).append(
 	...Object.entries(COLORS).map(([name, hex]) => createColorChip_(name, hex)),
 );
 getElement("services", HTMLElement).append(
-	...Object.keys(SERVICES).map((name) => {
-		const value = document.createElement("code");
-		value.textContent = name;
-		return value;
-	}),
+	...Object.keys(SERVICES).map(createServiceValue_),
 );
 
 if (platform.setupNote) {

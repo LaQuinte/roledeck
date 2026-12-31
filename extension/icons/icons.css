@@ -1,0 +1,82 @@
+/* Service icons, shared by the popup and the settings page: a mask in the current text color. */
+.icon {
+	width: 14px;
+	height: 14px;
+	background: currentColor;
+	mask: center / contain no-repeat;
+}
+/* High contrast modes repaint backgrounds: a system color keeps the icons visible. */
+@media (forced-colors: active) {
+	.icon {
+		background: CanvasText;
+	}
+}
+.icon-lambda {
+	mask-image: url(lambda.svg);
+}
+.icon-dynamodb {
+	mask-image: url(dynamodb.svg);
+}
+.icon-s3 {
+	mask-image: url(s3.svg);
+}
+.icon-secretsmanager {
+	mask-image: url(secretsmanager.svg);
+}
+.icon-cognito {
+	mask-image: url(cognito.svg);
+}
+.icon-sqs {
+	mask-image: url(sqs.svg);
+}
+.icon-cloudformation {
+	mask-image: url(cloudformation.svg);
+}
+.icon-rds {
+	mask-image: url(rds.svg);
+}
+.icon-apigateway {
+	mask-image: url(apigateway.svg);
+}
+.icon-route53 {
+	mask-image: url(route53.svg);
+}
+.icon-cloudfront {
+	mask-image: url(cloudfront.svg);
+}
+.icon-stepfunctions {
+	mask-image: url(stepfunctions.svg);
+}
+.icon-ec2 {
+	mask-image: url(ec2.svg);
+}
+.icon-ssm {
+	mask-image: url(ssm.svg);
+}
+.icon-cloudwatch {
+	mask-image: url(cloudwatch.svg);
+}
+.icon-iam {
+	mask-image: url(iam.svg);
+}
+.icon-sns {
+	mask-image: url(sns.svg);
+}
+.icon-eventbridge {
+	mask-image: url(eventbridge.svg);
+}
+.icon-ecs {
+	mask-image: url(ecs.svg);
+}
+.icon-ecr {
+	mask-image: url(ecr.svg);
+}
+.icon-eks {
+	mask-image: url(eks.svg);
+}
+.icon-kms {
+	mask-image: url(kms.svg);
+}
+.icon-vpc {
+	mask-image: url(vpc.svg);
+}
